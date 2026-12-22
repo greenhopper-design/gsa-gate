@@ -1,0 +1,849 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>부채꼴 캐노피 편집</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--shell:#f2efe7;--canvas:#faf8f1;--ink:#222e2b;--muted:#56635e;--edge:#d8d8ca;--button:#eeede5;--accent:#ab4c36;font-family:"IBM Plex Sans KR",system-ui,sans-serif;color:var(--ink);background:var(--shell)}
+*{box-sizing:border-box}body{margin:0;min-height:100dvh;display:flex;flex-direction:column}button,input,select{font:inherit;color:inherit}
+header{min-height:76px;padding:12px 24px;display:flex;align-items:center;justify-content:space-between;gap:10px 24px;flex-wrap:wrap;background:#222e2b;color:#fffef9}
+h1{margin:0;font-size:clamp(20px,3vw,29px);line-height:1.14;letter-spacing:-.04em}header p{margin:3px 0 0;font-size:12px;color:#d1d7cc}
+header a{font-size:13px;color:#fffef9;text-underline-offset:4px}main{flex:1;display:grid;grid-template-columns:278px minmax(0,1fr);min-height:0}
+aside{padding:20px 16px;border-right:1px solid var(--edge)} h2{margin:0 0 8px;font-size:16px}aside p{color:var(--muted);margin:8px 0;font-size:13px;line-height:1.55}
+fieldset{border:0;border-top:1px solid var(--edge);margin:18px 0 0;padding:13px 0}legend{font-weight:650;font-size:14px;padding-right:8px}
+button{border:1px solid var(--edge);background:var(--button);font-size:13px;border-radius:7px;cursor:pointer;padding:6px 10px;min-height:34px}
+button:hover{border-color:var(--muted)}button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.tabs{display:grid;grid-template-columns:repeat(2,1fr);gap:4px}.tabs button{padding-inline:4px;font-size:12.5px}.options{display:flex;flex-wrap:wrap;gap:4px 10px;font-size:13px;margin-top:10px}
+.options label{display:flex;align-items:center;gap:4px}input[type=checkbox]{accent-color:var(--accent)}
+.point-row{display:flex;align-items:center;gap:8px;font-size:13px}.point-row select,input[type=number]{background:#fffefa;border:1px solid var(--edge);border-radius:5px;padding:5px 7px}
+.coords{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px;margin:7px 0 11px;font-size:12px}.coords input{display:block;width:100%;margin-top:3px}
+.actions{display:flex;align-items:start;flex-wrap:wrap;gap:5px;margin:6px 0}.actions button{padding-inline:7px}.primary{background:#304639;color:#fff}
+#viewport{position:relative;background:var(--canvas);min-height:640px;height:calc(100dvh - 76px);overflow:hidden}
+#view3d, #overlays{position:absolute;inset:0}#view3d canvas{display:block;width:100%;height:100%;touch-action:none}
+#overlays{pointer-events:none}.point,.badge{position:absolute;transform:translate(-50%,-50%);white-space:nowrap}
+.point{pointer-events:auto;cursor:grab;touch-action:none;padding:2px 7px;min-height:27px;background:#fff7e7;color:#70311f;border:1px solid #ad4b36;border-radius:15px;font-weight:700;font-size:11px;box-shadow:0 1px 5px #211a1433}
+.point[aria-pressed=true]{background:#aa442e;color:white;border-color:#fff}.point:active{cursor:grabbing}
+.badge{border:1px solid #fff;color:#fff;padding:3px 8px;border-radius:5px;font-size:12px;font-weight:700}
+.viewbar{position:absolute;right:15px;top:14px;display:flex;gap:6px}.viewbar button{background:#fffdf6}.viewbar button[aria-pressed=true]{background:#304639}
+#sheets{position:absolute;inset:0;padding:clamp(16px,4vw,45px);background:var(--canvas);overflow:auto}
+#sheets h2{font-size:clamp(21px,3vw,31px);letter-spacing:-.04em}#sheets p{margin:0 0 17px;color:var(--muted);font-size:13px}
+.sheet-groups{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;align-items:start}
+.sheet-groups section{background:#fffdf8;border:1px solid var(--edge);border-top:4px solid var(--family);border-radius:8px;padding:10px}
+.sheet-groups h3{font-size:13.5px;margin:0 0 9px;display:flex;justify-content:space-between;align-items:center}
+.strip-card{margin-bottom:6px;padding:4px 6px;border-radius:6px;border:1px solid transparent;cursor:pointer;background:#faf8f1}
+.strip-card:hover{border-color:var(--family)}.strip-card.sel{border-color:#d98a00;background:#fff4d8}
+.strip-meta{display:flex;justify-content:space-between;gap:6px;font-size:11px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:2px}
+.strip-meta b{color:var(--ink)}
+.pill{display:inline-block;padding:1px 6px;border-radius:99px;font-size:10.5px;font-weight:700;color:#fff}
+.pill.ok{background:#2ca05a}.pill.warn{background:#d98a00}.pill.fail{background:#d63333}
+.kpi-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:14px}
+.kpi{background:#fffdf8;border:1px solid var(--edge);border-radius:9px;padding:10px 12px}
+.kpi small{display:block;font-size:11.5px;color:var(--muted)}.kpi strong{display:block;font-size:20px;margin-top:2px;font-variant-numeric:tabular-nums}.kpi span{font-size:11px;color:var(--muted)}
+.hist-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px;margin-bottom:14px}
+.hist-card{background:#fffdf8;border:1px solid var(--edge);border-radius:9px;padding:10px 12px}.hist-card h4{margin:0 0 8px;font-size:13px}
+.jlist{display:grid;gap:5px;max-height:280px;overflow:auto}
+.jrow{display:grid;grid-template-columns:56px 90px 1fr;gap:8px;align-items:center;padding:6px 8px;border-radius:6px;background:#fffdf8;border:1px solid var(--edge);font-size:12px;cursor:pointer}
+.jrow:hover{border-color:var(--accent)}
+.seq-row{display:grid;grid-template-columns:58px 1fr 38px;gap:6px;align-items:center;font-size:12px;margin:4px 0}.seq-row input{accent-color:var(--accent);width:100%}
+.paper-note{font-size:12px;color:var(--muted);line-height:1.55;margin-top:12px;padding:10px 12px;background:#fffdf8;border:1px solid var(--edge);border-radius:8px}
+#panel-summary{margin-top:7px;font-size:12px;color:var(--muted)}.legend{list-style:none;padding:0;margin:6px 0;font-size:13px;display:grid;gap:4px}.dot{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:6px}
+#status{font-size:12px;color:var(--muted);min-height:18px;margin:8px 0 0}
+[hidden]{display:none!important}
+@media(max-width:690px){header{padding:10px 12px}main{grid-template-columns:minmax(0,1fr)}aside{border-right:0;border-bottom:1px solid var(--edge);padding:12px;}#viewport{height:65dvh;min-height:390px}.coords{max-width:300px}fieldset{margin-top:10px}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<header><div><h1>부채꼴 캐노피 편집</h1><p>마름모 격자 · 6패널 · P1S 모형 1:15</p></div><a href="./">5층 복도 뷰어</a><a href="../" target="_top">발표 자료</a></header>
+<main>
+<aside>
+<h2>모형 보기</h2>
+<div class="tabs">
+<button type="button" data-mode="assembly" aria-pressed="true">조립 (3D)</button>
+<button type="button" data-mode="panels" aria-pressed="false">패널 분해</button>
+<button type="button" data-mode="members" aria-pressed="false">부재 펼침</button>
+<button type="button" data-mode="feasibility" aria-pressed="false">조립 가능성</button>
+</div>
+<div id="assembly-settings">
+<div class="options">
+  <label><input type="checkbox" id="show-points" checked> 제어점</label>
+  <label><input type="checkbox" id="show-colors" checked> 계열 색상</label>
+  <label><input type="checkbox" id="show-joints" checked> 조립성 점</label>
+</div>
+<fieldset>
+  <legend>조립 분해 · 순서 (Frontiers 2026)</legend>
+  <label class="seq-row">분해<input type="range" id="explode-rng" min="0" max="100" value="0"><b id="explode-val">0%</b></label>
+  <label class="seq-row">순서<input type="range" id="seq-rng" min="0" max="100" value="100"><b id="seq-val">100%</b></label>
+  <div class="actions"><button type="button" id="seq-play" class="primary">▶ 순서 재생</button><button type="button" id="clear-sel" hidden>선택 해제</button></div>
+</fieldset>
+<fieldset id="adjustments">
+<legend>제어점 이동</legend>
+<p>모형 위 점을 끌거나 축별 이동량을 입력하세요. 바닥선은 고정돼요.</p>
+<label class="point-row">편집할 점 <select id="fan-point-select"></select></label>
+<div class="coords">
+<label>복도 방향<input type="number" data-fan-axis="0" min="-450" max="450" step="10" aria-label="복도 방향 이동 mm"></label>
+<label>높이<input type="number" data-fan-axis="1" min="-450" max="450" step="10" aria-label="높이 이동 mm"></label>
+<label>가로 방향<input type="number" data-fan-axis="2" min="-450" max="450" step="10" aria-label="가로 방향 이동 mm"></label>
+</div>
+<p>입력 단위 mm · 건물 모형 기준</p>
+</fieldset>
+</div>
+<fieldset id="panel-info" hidden>
+<legend>조립 위치</legend>
+<ul class="legend">
+<li><span class="dot" style="background:#a26148"></span>P1A · P1B 하부</li>
+<li><span class="dot" style="background:#4c7788"></span>P2A · P2B 곡면</li>
+<li><span class="dot" style="background:#b88a4b"></span>P3A · P3B 천장</li>
+</ul><p>조각 사이 간격은 조립 위치를 보여주기 위해 벌려 두었습니다.</p>
+</fieldset>
+<fieldset id="member-info" hidden><legend>부재 펼침 (Hui Wang Fig. 1)</legend><p>두 방향의 대각 띠(B·R), 세로 띠(G), 테두리(E)를 같은 축척으로 펼치고 교차부의 반턱 홈 위치와 가공 상태를 표시합니다. 부재를 누르면 3D에서도 강조됩니다.</p></fieldset>
+<fieldset id="feasibility-info" hidden><legend>조립 가능성 (Frontiers 2026)</legend><p>반턱 접합의 교차각, 밀링 경사각(논문 한계 30°), 홈 간격, 잔여 두께, 평판 편차를 실시간으로 검사합니다.</p></fieldset>
+<div class="actions">
+<button id="reset-points" type="button">제어점 초기화</button>
+<button id="save-points" class="primary" type="button">편집값 JSON</button>
+<button id="load-points" type="button">불러오기</button>
+<input type="file" accept="application/json,.json" id="file-points" hidden>
+</div>
+<p id="status" aria-live="polite"></p>
+</aside>
+<section id="viewport" aria-label="캐노피 모형">
+<div id="view3d"></div>
+<div id="overlays"></div>
+<div class="viewbar" id="viewbar">
+<button type="button" data-camera="angle" aria-pressed="true">사선</button>
+<button type="button" data-camera="side" aria-pressed="false">단면</button>
+<button type="button" data-camera="top" aria-pressed="false">위</button>
+</div>
+<section id="sheets" aria-label="부재 길이 비교" hidden></section>
+</section>
+</main>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+
+const SCALE = 0.001;
+const gp = { fanFoot: 35, fanDepth: 41.25, pitch: 375, x0: 26600, L: 3000, clr: 0 };
+const $ = id => document.getElementById(id);
+const world = new THREE.Scene();
+world.background = new THREE.Color('#faf8f1');
+world.add(new THREE.HemisphereLight('#fff8e7', '#b2a593', 2.35));
+const key = new THREE.DirectionalLight('#ffefdb', 2.55);
+key.position.set(-3, 6, 4);
+key.shadow.mapSize.set(2048, 2048);
+Object.assign(key.shadow.camera, { left: -5, right: 5, top: 5, bottom: -5, near: .1, far: 18 });
+key.shadow.bias = -.0002;
+key.shadow.normalBias = .012;
+key.castShadow = true;
+world.add(key, key.target);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(50, 50),
+  new THREE.MeshStandardMaterial({ color: '#eeeadd', roughness: 1 }));
+floor.position.set(0, -.032, 1.5);
+floor.rotation.x = -Math.PI / 2;
+floor.receiveShadow = true;
+world.add(floor);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2));
+renderer.shadowMap.enabled = true;
+renderer.shadowMap.type = THREE.PCFSoftShadowMap;
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = .86;
+$('view3d').append(renderer.domElement);
+const camera = new THREE.PerspectiveCamera(41, 1, .02, 100);
+const orbit = new OrbitControls(camera, renderer.domElement);
+orbit.enableDamping = true;
+orbit.minDistance = 1.4;
+orbit.maxDistance = 24;
+const model = new THREE.Group();
+world.add(model);
+const panelLabels = [];
+const caps = [0, .30, .66, 1];
+const families = {
+  lower: { name: '대각 띠 B', color: '#355da2', label: 'B' },
+  upper: { name: '대각 띠 R', color: '#be5947', label: 'R' },
+  ribs: { name: '세로 띠 G', color: '#477e71', label: 'G' },
+  edge: { name: '테두리 E', color: '#807055', label: 'E' },
+};
+const panelColors = ['#96563e', '#ba7857', '#426979', '#6d98a6', '#9f7942', '#c1975c'];
+
+
+const fanV = [.30, .66, 1];
+const fanU = [0, .5, 1];
+
+
+const fanEditor = {
+  mode: 'assembly',
+  offsets: Array.from({ length: 9 }, () => [0, 0, 0]),
+  members: [],
+  joints: [],
+  stats: null,
+  selId: null,
+  selJointId: null,
+  explode: 0,
+  seq: 100,
+};
+let seqTimer = 0;
+const SLOT_T = 0.03825; // 1:15 모형 기준 띠 두께(약 2.55 mm × 15 = 38.25 mm 건물 스케일)
+const NOTCH_SIDE = { lower: 'outer', upper: 'inner', ribs: 'outer', edge: 'inner' };
+const fanStorageKey = 'gsa-fan-editor-v1';
+const fanParameters = ['fanFoot', 'fanDepth', 'pitch', 'x0', 'L', 'clr'];
+const pointCode = i => ['A', 'B', 'C'][Math.floor(i / 3)] + (i % 3 + 1);
+
+function fanOffsetLimit(i, axis, value) {
+  const limits = axis === 2 && i >= 6 ? [-450, 0] : [-450, 450];
+  return THREE.MathUtils.clamp(Math.round(Number(value) || 0), ...limits);
+}
+
+function fanState() {
+  return {
+    version: 1,
+    settings: Object.fromEntries(fanParameters.map(key => [key, gp[key]])),
+    offsets: fanEditor.offsets.map(point => point.slice()),
+  };
+}
+
+try {
+  const config = JSON.parse(localStorage.getItem(fanStorageKey));
+  if (config?.version === 1 && config.offsets?.length === 9 && config.offsets.every(p =>
+    Array.isArray(p) && p.length === 3 && p.every(Number.isFinite))) {
+    fanEditor.offsets = config.offsets.map((point, i) => point.map((value, axis) => fanOffsetLimit(i, axis, value)));
+
+  }
+} catch { /* Storage may be disabled. Editing works for the current tab. */ }
+
+function saveFanState() {
+  try { localStorage.setItem(fanStorageKey, JSON.stringify(fanState())); } catch {}
+}
+
+function deformFan(point, u, v) {
+  const column = u < .5 ? 0 : 1;
+  const row = v < fanV[0] ? 0 : v < fanV[1] ? 1 : 2;
+  const v0 = row === 0 ? 0 : fanV[row - 1];
+  const blend = t => t * t * (3 - 2 * t);
+  const h = blend(u * 2 - column), t = blend((v - v0) / (fanV[row] - v0));
+  for (let i = 0; i <= 1; i++) {
+    const across = i === 0 ? 1 - h : h;
+    for (let j = 0; j <= 1; j++) {
+      const r = row + j - 1;
+      if (r < 0) continue;
+      const p = fanEditor.offsets[3 * r + column + i];
+      const amount = SCALE * across * (j === 0 ? 1 - t : t);
+      point.x += amount * p[0]; point.y += amount * p[1]; point.z += amount * p[2];
+    }
+  }
+  return point;
+}
+
+
+function clipFanStrip(path, u0, u1, v0, v1) {
+  const clipped = [];
+  for (let i = 0; i < path.length - 1; i++) {
+    const a = path[i], b = path[i + 1];
+    let lo = 0, hi = 1;
+    for (const [axis, min, max] of [['u', u0, u1], ['v', v0, v1]]) {
+      const delta = b[axis] - a[axis];
+      if (Math.abs(delta) < 1e-10) {
+        if (a[axis] < min - 1e-10 || a[axis] > max + 1e-10) { hi = -1; break; }
+      } else {
+        const start = (min - a[axis]) / delta, end = (max - a[axis]) / delta;
+        lo = Math.max(lo, Math.min(start, end));
+        hi = Math.min(hi, Math.max(start, end));
+      }
+    }
+    if (hi - lo < 1e-10) continue;
+    const at = t => ({
+      p: a.p.clone().lerp(b.p, t),
+      across: a.across.clone().lerp(b.across, t).normalize(),
+      normal: a.normal.clone().lerp(b.normal, t).normalize(),
+    });
+    const first = at(lo), last = at(hi);
+    if (!clipped.length || first.p.distanceToSquared(clipped.at(-1).p) > 1e-12) clipped.push(first);
+    clipped.push(last);
+  }
+  return clipped;
+}
+
+function fanSurface(u, v) {
+  const bend = THREE.MathUtils.clamp((v - .30) / .36, 0, 1) * Math.PI / 2;
+  const roof = Math.max(0, (v - .66) / .34);
+  const wall = 1428 - 115 * (1 - (2 * u - 1) ** 2);
+  const along = wall * Math.cos(bend) - 1490 * roof;
+  const width = 3000 * (1 - .65 * ((along + 1490) / (wall + 1490)) ** 2);
+  const height = v <= .30 ? 1030 * v / .30 : 1030 + 1485 * Math.sin(bend);
+  return deformFan(new THREE.Vector3((u - .5) * width, height, 1490 - along).multiplyScalar(SCALE), u, v);
+}
+
+function pointAt(u, v) {
+  return fanSurface(THREE.MathUtils.clamp(u, 0, 1), THREE.MathUtils.clamp(v, 0, 1));
+}
+
+function stripPoint(u, v, tangent) {
+  const p = pointAt(u, v);
+  const along = pointAt(u + .001, v).sub(pointAt(u - .001, v));
+  const rise = pointAt(u, v + .001).sub(pointAt(u, v - .001));
+  const normal = along.cross(rise).normalize();
+  const across = tangent.clone().cross(normal).normalize();
+  return { u, v, p, normal, across };
+}
+
+function memberPath(u0, v0, u1, v1) {
+  const a = pointAt(u0, v0), b = pointAt(u1, v1);
+  const count = Math.max(25, Math.ceil(a.distanceTo(b) / .022));
+  return Array.from({ length: count + 1 }, (_, j) => {
+    const t = j / count;
+    const uv = s => [THREE.MathUtils.lerp(u0, u1, s), THREE.MathUtils.lerp(v0, v1, s)];
+    const direction = pointAt(...uv(Math.min(1, t + .001))).sub(pointAt(...uv(Math.max(0, t - .001))));
+    return stripPoint(...uv(t), direction);
+  });
+}
+
+function generateMembers() {
+  const paths = [];
+  const counters = { lower: 0, upper: 0, ribs: 0, edge: 0 };
+  function add(family, u0, v0, u1, v1, width) {
+    const points = memberPath(u0, v0, u1, v1);
+    let acc = 0;
+    points.forEach((pt, idx) => {
+      if (idx > 0) acc += pt.p.distanceTo(points[idx - 1].p);
+      pt.s = acc;
+    });
+    const avgN = new THREE.Vector3();
+    points.forEach(pt => avgN.add(pt.normal));
+    avgN.normalize();
+    // 평면 편차 계산
+    const A0 = points[0].p, A1 = points.at(-1).p, Pm = points[points.length >> 1].p;
+    const nrm = A1.clone().sub(A0).cross(Pm.clone().sub(A0)).normalize();
+    let twist = 0;
+    if (nrm.lengthSq() > 0.5) {
+      for (const pt of points) twist = Math.max(twist, Math.abs(pt.p.clone().sub(A0).dot(nrm)));
+    }
+    const id = families[family].label + String(++counters[family]).padStart(2, '0');
+    paths.push({ family, u0, v0, u1, v1, points, length: acc, id, width, avgN, twist: twist / (SCALE * 15), notches: [] });
+  }
+  const columns = 16, rows = 14;
+  for (const sign of [-1, 1]) {
+    for (let first = -rows; first <= columns + rows; first += 2) {
+      const start = Math.max(0, sign > 0 ? -first : first - columns);
+      const end = Math.min(rows, sign > 0 ? columns - first : first);
+      if (start >= end) continue;
+      add(sign > 0 ? 'upper' : 'lower', (first + sign * start) / columns, start / rows,
+        (first + sign * end) / columns, end / rows, .03825);
+    }
+  }
+  for (let i = 0; i <= 8; i++) add('ribs', i / 8, 0, i / 8, 1, .04275);
+  for (const v of caps) add('edge', 0, v, 1, v, .045);
+  // UV 선분 교차로 반턱 접합 및 조립 가능성 계산
+  const joints = [];
+  const depthMm = 2.75; // 1:15 모형 기준 띠 깊이 2.75mm (실물 약 41.25mm)
+  const thickMm = 2.55; // 1:15 모형 기준 띠 두께 2.55mm
+  for (let i = 0; i < paths.length; i++) for (let j = i + 1; j < paths.length; j++) {
+    const A = paths[i], B = paths[j];
+    if (A.family === B.family) continue;
+    const x1 = A.u0, y1 = A.v0, x2 = A.u1, y2 = A.v1;
+    const x3 = B.u0, y3 = B.v0, x4 = B.u1, y4 = B.v1;
+    const den = (x1 - x2) * (y3 - y4) - (y1 - y2) * (x3 - x4);
+    if (Math.abs(den) < 1e-8) continue;
+    const t = ((x1 - x3) * (y3 - y4) - (y1 - y3) * (x3 - x4)) / den;
+    const u = -((x1 - x2) * (y1 - y3) - (y1 - y2) * (x1 - x3)) / den;
+    if (t < -0.001 || t > 1.001 || u < -0.001 || u > 1.001) continue;
+    const tc = THREE.MathUtils.clamp(t, 0, 1), uc = THREE.MathUtils.clamp(u, 0, 1);
+    const idxA = Math.min(A.points.length - 2, Math.floor(tc * (A.points.length - 1)));
+    const idxB = Math.min(B.points.length - 2, Math.floor(uc * (B.points.length - 1)));
+    const pA = A.points[idxA], pA2 = A.points[idxA + 1];
+    const pB = B.points[idxB], pB2 = B.points[idxB + 1];
+    const tA = pA2.p.clone().sub(pA.p).normalize();
+    const tB = pB2.p.clone().sub(pB.p).normalize();
+    const sinC = Math.sqrt(Math.max(0, 1 - Math.min(1, Math.abs(tA.dot(tB))) ** 2));
+    const crossAng = Math.asin(Math.max(0, Math.min(1, sinC))) * 180 / Math.PI;
+    const pNA = tA.clone().cross(pA.normal).normalize();
+    const pNB = tB.clone().cross(pB.normal).normalize();
+    const ins = pNA.clone().cross(pNB).normalize();
+    const bevel = Math.acos(Math.min(1, Math.abs(ins.dot(pA.normal)))) * 180 / Math.PI;
+    const slotW = thickMm / Math.max(0.18, sinC);
+    const pos = pA.p.clone().lerp(pA2.p, tc * (A.points.length - 1) - idxA);
+    const sA = tc * A.length / (SCALE * 15);
+    const sB = uc * B.length / (SCALE * 15);
+    const jObj = {
+      id: `J${String(joints.length + 1).padStart(4, '0')}`,
+      aId: A.id, bId: B.id, fa: A.family, fb: B.family,
+      pos, sA, sB, crossAng, bevel, slotW, remMm: depthMm * 0.5,
+      clash3: false, tight: false, status: 'ok', reasons: [],
+    };
+    joints.push(jObj);
+    A.notches.push({ j: jObj, s: sA, side: NOTCH_SIDE[A.family], mate: B.id });
+    B.notches.push({ j: jObj, s: sB, side: A.family === 'lower' && B.family === 'upper' ? 'inner' : (NOTCH_SIDE[B.family] === NOTCH_SIDE[A.family] ? 'inner' : NOTCH_SIDE[B.family]), mate: A.id });
+  }
+  let minGap = Infinity;
+  for (const m of paths) {
+    m.notches.sort((a, b) => a.s - b.s);
+    m.minGap = Infinity;
+    for (let k = 1; k < m.notches.length; k++) {
+      const gap = m.notches[k].s - m.notches[k - 1].s;
+      if (gap < m.minGap) m.minGap = gap;
+      if (gap < minGap) minGap = gap;
+      if (gap < thickMm * 1.4) { m.notches[k].j.clash3 = true; m.notches[k - 1].j.clash3 = true; }
+      else if (gap < thickMm * 2.5) { m.notches[k].j.tight = true; m.notches[k - 1].j.tight = true; }
+    }
+  }
+  let ok = 0, warn = 0, fail = 0, maxBevel = 0, minCross = 90, clash3 = 0;
+  for (const j of joints) {
+    if (j.bevel > maxBevel) maxBevel = j.bevel;
+    if (j.crossAng < minCross) minCross = j.crossAng;
+    if (j.clash3) { j.status = 'fail'; j.reasons.push('3방향 인접 겹침(<1.4T)'); clash3++; }
+    if (j.crossAng < 18) { j.status = 'fail'; j.reasons.push(`예각 교차 ${j.crossAng.toFixed(0)}°`); }
+    else if (j.crossAng < 28 && j.status !== 'fail') { j.status = 'warn'; j.reasons.push(`좁은 교차각 ${j.crossAng.toFixed(0)}°`); }
+    if (j.bevel > 40) { j.status = 'fail'; j.reasons.push(`경사각 초과 ${j.bevel.toFixed(0)}°`); }
+    else if (j.bevel > 30 && j.status !== 'fail') { j.status = 'warn'; j.reasons.push(`논문 30° 초과 (${j.bevel.toFixed(0)}°)`); }
+    if (j.tight && j.status === 'ok') { j.status = 'warn'; j.reasons.push('홈 인접(<2.5T)'); }
+    if (j.status === 'fail') fail++; else if (j.status === 'warn') warn++; else ok++;
+  }
+  fanEditor.joints = joints;
+  fanEditor.stats = { ok, warn, fail, maxBevel, minCross, minGap, clash3, flatCount: paths.filter(m => m.twist < 0.25).length };
+  return paths;
+}
+
+function sweep(buffer, points, width) {
+  if (points.length < 2) return;
+  const crossSections = points.map(({ p, across, normal }) => {
+    const result = [];
+    for (const [w, d] of [[-1, -1], [1, -1], [1, 1], [-1, 1]]) {
+      result.push(p.clone().addScaledVector(across, w * width / 2)
+        .addScaledVector(normal, d * .020625));
+    }
+    return result;
+  });
+  function quad(a, b, c, d) {
+    for (const vertex of [a, b, c, a, c, d]) buffer.push(vertex.x, vertex.y, vertex.z);
+  }
+  quad(...crossSections[0]);
+  for (let i = 1; i < crossSections.length; i++) {
+    const a = crossSections[i - 1], b = crossSections[i];
+    for (let j = 0; j < 4; j++) {
+      const next = (j + 1) % 4;
+      quad(a[j], b[j], b[next], a[next]);
+    }
+  }
+  quad(...crossSections.at(-1).slice().reverse());
+}
+
+function meshOf(vertices, color) {
+  if (!vertices.length) return null;
+  const geometry = new THREE.BufferGeometry();
+  geometry.setAttribute('position', new THREE.Float32BufferAttribute(vertices, 3));
+  geometry.computeVertexNormals();
+  const material = new THREE.MeshStandardMaterial({ color, side: THREE.DoubleSide, roughness: .79 });
+  const mesh = new THREE.Mesh(geometry, material);
+  mesh.castShadow = mesh.receiveShadow = true;
+  model.add(mesh);
+  return mesh;
+}
+
+function rebuild() {
+  for (const mesh of [...model.children]) {
+    mesh.geometry?.dispose();
+    if (Array.isArray(mesh.material)) mesh.material.forEach(m => m.dispose());
+    else mesh.material?.dispose();
+    mesh.removeFromParent();
+  }
+  fanEditor.members = generateMembers();
+  if (fanEditor.mode === 'members' || fanEditor.mode === 'feasibility') {
+    drawSheet();
+    return;
+  }
+  if (fanEditor.mode === 'panels') {
+    for (let i = 0; i < 6; i++) {
+      const row = Math.floor(i / 2), column = i % 2;
+      const u0 = column * .5, u1 = u0 + .5, v0 = caps[row], v1 = caps[row + 1];
+      const vertices = [];
+      for (const member of fanEditor.members) {
+        sweep(vertices, clipFanStrip(member.points, u0, u1, v0, v1), member.width);
+      }
+      const mesh = meshOf(vertices, panelColors[i]);
+      mesh.position.set(column ? .24 : -.24, row * .15, row * .15);
+      panelLabels[i] = pointAt((u0 + u1) / 2, (v0 + v1) / 2).add(mesh.position);
+    }
+    return;
+  }
+  const famOrder = ['lower', 'upper', 'ribs', 'edge'];
+  const expT = fanEditor.explode / 100;
+  const seqT = fanEditor.seq / 100;
+  const selM = fanEditor.selId ? fanEditor.members.find(m => m.id === fanEditor.selId) : null;
+  const mateSet = new Set(selM ? selM.notches.map(n => n.mate) : []);
+  const byFam = Object.fromEntries(famOrder.map(f => [f, fanEditor.members.filter(m => m.family === f)]));
+  for (const [fi, family] of famOrder.entries()) {
+    const info = families[family];
+    const list = byFam[family];
+    const stStart = fi * 0.25, stLen = 0.25;
+    list.forEach((member, idx) => {
+      const vertices = [];
+      sweep(vertices, member.points, member.width);
+      const isSel = member.id === fanEditor.selId, isMate = mateSet.has(member.id);
+      const col = isSel ? '#ffd23f' : isMate ? '#ff9248' : ($('show-colors').checked ? info.color : '#c39e76');
+      const mesh = meshOf(vertices, col);
+      if (!mesh) return;
+      mesh.userData = { memberId: member.id };
+      const layerOff = expT * (fi === 0 ? -0.32 : fi === 1 ? 0.32 : fi === 2 ? 0.72 : 1.08);
+      const mStart = stStart + (idx / Math.max(1, list.length)) * stLen * 0.65;
+      const mEnd = mStart + stLen * 0.35;
+      const p = THREE.MathUtils.clamp((seqT - mStart) / Math.max(1e-4, mEnd - mStart), 0, 1);
+      const ease = 1 - (1 - p) ** 3;
+      const slideOff = (1 - ease) * (fi === 0 ? 0.45 : fi === 1 ? 0.9 : 1.3);
+      mesh.visible = seqT > 0 && p > 0.001;
+      mesh.position.copy(member.avgN).multiplyScalar(layerOff + slideOff);
+      if (selM && !isSel && !isMate) { mesh.material.transparent = true; mesh.material.opacity = 0.25; }
+      else if (seqT < 1 && ease < 0.99 && mesh.visible) { mesh.material.transparent = true; mesh.material.opacity = 0.25 + 0.75 * ease; }
+    });
+  }
+  if ($('show-joints').checked && fanEditor.joints.length) {
+    const g = new THREE.SphereGeometry(0.022, 8, 6);
+    const inst = new THREE.InstancedMesh(g, new THREE.MeshBasicMaterial({ color: 0xffffff }), fanEditor.joints.length);
+    const m4 = new THREE.Matrix4();
+    const cOk = new THREE.Color('#2ca05a'), cWarn = new THREE.Color('#f0a500'), cFail = new THREE.Color('#e03131'), cSel = new THREE.Color('#ffd23f');
+    fanEditor.joints.forEach((j, i) => {
+      const sc = j.id === fanEditor.selJointId ? 2.2 : j.status === 'fail' ? 1.55 : 1;
+      m4.makeScale(sc, sc, sc).setPosition(j.pos);
+      inst.setMatrixAt(i, m4);
+      inst.setColorAt(i, j.id === fanEditor.selJointId ? cSel : j.status === 'fail' ? cFail : j.status === 'warn' ? cWarn : cOk);
+    });
+    inst.instanceColor.needsUpdate = true;
+    model.add(inst);
+  }
+  $('clear-sel').hidden = !fanEditor.selId;
+}
+
+function makeStripSVG(member, maxLenMm, pxPerMm, color) {
+  const padX = 6, padY = 4;
+  const h = 18;
+  const lenMm = member.length / (SCALE * 15);
+  const w = Math.max(8, lenMm * pxPerMm);
+  const svgW = Math.round(maxLenMm * pxPerMm + padX * 2);
+  const svgH = h + padY * 2;
+  let slots = '';
+  for (const n of member.notches) {
+    const x = padX + n.s * pxPerMm;
+    const sw = Math.max(1.8, n.j.slotW * pxPerMm * 1.4);
+    const y0 = n.side === 'outer' ? padY + h * 0.5 : padY;
+    const fill = n.j.status === 'fail' ? '#d63333' : n.j.status === 'warn' ? '#f0a500' : '#faf8f1';
+    slots += `<rect x="${(x - sw / 2).toFixed(1)}" y="${y0.toFixed(1)}" width="${sw.toFixed(1)}" height="${(h * 0.5).toFixed(1)}" fill="${fill}" stroke="#222e2b" stroke-width="0.45"/>`;
+  }
+  return `<svg viewBox="0 0 ${svgW} ${svgH}" style="width:100%;height:26px;display:block" preserveAspectRatio="xMinYMid meet">
+    <rect x="${padX}" y="${padY}" width="${w.toFixed(1)}" height="${h}" rx="1.5" fill="${color}" fill-opacity="0.9" stroke="#222e2b" stroke-width="0.65"/>
+    ${slots}
+  </svg>`;
+}
+
+function drawSheet() {
+  const container = $('sheets');
+  if (fanEditor.mode === 'feasibility') {
+    const st = fanEditor.stats, joints = fanEditor.joints;
+    const total = joints.length || 1;
+    const okPct = (100 * st.ok / total).toFixed(1);
+    const bev = [0, 0, 0, 0], ang = [0, 0, 0, 0];
+    for (const j of joints) {
+      bev[j.bevel <= 15 ? 0 : j.bevel <= 30 ? 1 : j.bevel <= 40 ? 2 : 3]++;
+      ang[j.crossAng < 18 ? 0 : j.crossAng < 28 ? 1 : j.crossAng < 45 ? 2 : 3]++;
+    }
+    const bar = (lbl, n, col) => {
+      const pct = 100 * n / total;
+      return `<div style="display:grid;grid-template-columns:88px 1fr 66px;gap:8px;align-items:center;font-size:12px;margin:4px 0"><span>${lbl}</span><span style="background:#efede5;height:10px;border-radius:4px;overflow:hidden"><i style="display:block;height:100%;width:${pct.toFixed(1)}%;background:${col}"></i></span><span style="text-align:right;font-variant-numeric:tabular-nums">${n} (${pct.toFixed(0)}%)</span></div>`;
+    };
+    const probs = joints.filter(j => j.status !== 'ok').sort((a, b) => (a.status === 'fail' ? -1 : 1) - (b.status === 'fail' ? -1 : 1) || b.bevel - a.bevel).slice(0, 60);
+    const rowsHtml = probs.length ? probs.map(j => `<div class="jrow" data-jid="${j.id}" data-aid="${j.aId}">
+      <span class="pill ${j.status}">${j.status === 'fail' ? '불가' : '주의'}</span>
+      <b>${j.aId} × ${j.bId}</b>
+      <span>${j.reasons.join(' · ')} (교차 ${j.crossAng.toFixed(0)}°, 경사 ${j.bevel.toFixed(0)}°)</span>
+    </div>`).join('') : `<p style="color:#2ca05a;font-size:13px">모든 교차부(${joints.length}곳)가 가공·조립 기준을 통과했습니다.</p>`;
+    container.innerHTML = `<h2>조립 가능성 리포트</h2>
+      <p>1:15 모형 기준 반턱 홈(half-lap notch) 교차부 ${joints.length}곳 분석 · Rezaei Rad et al. (Frontiers 2026) 기준</p>
+      <div class="kpi-grid">
+        <div class="kpi"><small>조립 가능률 (OK)</small><strong style="color:${st.fail ? '#d98a00' : '#2ca05a'}">${okPct}%</strong><span>가능 ${st.ok} · 주의 ${st.warn} · 불가 ${st.fail}</span></div>
+        <div class="kpi"><small>최대 가공 경사각</small><strong style="color:${st.maxBevel > 30 ? '#d63333' : '#2ca05a'}">${st.maxBevel.toFixed(1)}°</strong><span>논문 Fig.15 한계 30°</span></div>
+        <div class="kpi"><small>최소 교차각 θ</small><strong>${st.minCross.toFixed(1)}°</strong><span>18° 미만 슬롯 파손 위험</span></div>
+        <div class="kpi"><small>최소 홈 간격</small><strong>${isFinite(st.minGap) ? st.minGap.toFixed(1) : '-'} mm</strong><span>1:15 기준 (두께 2.55mm)</span></div>
+        <div class="kpi"><small>3방향 인접 겹침</small><strong style="color:${st.clash3 ? '#d63333' : '#2ca05a'}">${st.clash3}</strong><span>&lt;1.4T 간섭 위험</span></div>
+        <div class="kpi"><small>평판 제작 가능 띠</small><strong>${st.flatCount} / ${fanEditor.members.length}</strong><span>비틀림 &lt;0.25mm</span></div>
+      </div>
+      <div class="hist-grid">
+        <div class="hist-card"><h4>가공 경사각 분포 (한계 30°)</h4>${bar('0~15° 양호', bev[0], '#2ca05a')}${bar('15~30° 가능', bev[1], '#66bb6a')}${bar('30~40° 주의', bev[2], '#f0a500')}${bar('>40° 충돌', bev[3], '#d63333')}</div>
+        <div class="hist-card"><h4>교차각 θ 분포</h4>${bar('<18° 불가', ang[0], '#d63333')}${bar('18~28° 주의', ang[1], '#f0a500')}${bar('28~45° 양호', ang[2], '#66bb6a')}${bar('≥45° 최적', ang[3], '#2ca05a')}</div>
+        <div class="hist-card"><h4>전체 상태</h4>${bar('가능 (OK)', st.ok, '#2ca05a')}${bar('주의 (WARN)', st.warn, '#f0a500')}${bar('불가 (FAIL)', st.fail, '#d63333')}</div>
+      </div>
+      <h3 style="margin:6px 0 8px;font-size:14px">주의·불가 교차부 목록 (클릭 시 3D 조립 뷰에서 강조)</h3>
+      <div class="jlist">${rowsHtml}</div>
+      <div class="paper-note"><b>논문 참고 (DOI: 10.3389/fbuil.2026.1837367):</b>
+        실물 116개 웹·624개 반턱 접합을 20명·4시간(접합당 7.7분)에 조립 · 합판 활용률 78% · 충돌 없는 밀링 한계각 30°(Fig. 15).
+        <b>조립 순서:</b> 1단계 대각 띠 B(바깥 홈) → 2단계 대각 띠 R(안쪽 홈) → 3단계 세로 띠 G → 4단계 테두리 E.
+      </div>`;
+    container.querySelectorAll('[data-jid]').forEach(el => el.onclick = () => {
+      fanEditor.selJointId = el.dataset.jid;
+      fanEditor.selId = el.dataset.aid;
+      $('show-joints').checked = true;
+      setMode('assembly');
+    });
+    return;
+  }
+  const heading = document.createElement('h2');
+  heading.textContent = '격자 부재 펼침 (반턱 홈 포함)';
+  const help = document.createElement('p');
+  help.textContent = '1:15 모형 기준(mm) · 모든 띠를 같은 눈금으로 펼침 · 흰/노랑/빨강 홈은 반대 띠가 끼워지는 반턱 홈 위치 (클릭 시 3D에서 강조)';
+  const groups = document.createElement('div');
+  groups.className = 'sheet-groups';
+  const maxLenMm = Math.max(...fanEditor.members.map(m => m.length / (SCALE * 15)), 10);
+  const pxPerMm = 280 / maxLenMm;
+  for (const [family, info] of Object.entries(families)) {
+    const section = document.createElement('section');
+    section.style.setProperty('--family', info.color);
+    const members = fanEditor.members.filter(m => m.family === family).sort((a, b) => b.length - a.length);
+    const title = document.createElement('h3');
+    title.innerHTML = `<span>${info.name} (${NOTCH_SIDE[family] === 'outer' ? '바깥 홈 ↓' : '안쪽 홈 ↑'})</span><span>${members.length}개</span>`;
+    section.append(title);
+    for (const member of members) {
+      const card = document.createElement('div');
+      card.className = 'strip-card' + (member.id === fanEditor.selId ? ' sel' : '');
+      const lenMm = member.length / (SCALE * 15);
+      const failN = member.notches.filter(n => n.j.status === 'fail').length;
+      const warnN = member.notches.filter(n => n.j.status === 'warn').length;
+      const badge = failN ? `<span class="pill fail">불가 ${failN}</span>` : warnN ? `<span class="pill warn">주의 ${warnN}</span>` : `<span class="pill ok">OK</span>`;
+      card.innerHTML = `<div class="strip-meta"><span><b>${member.id}</b> · ${lenMm.toFixed(1)}mm · 홈 ${member.notches.length}</span>${badge}</div>` + makeStripSVG(member, maxLenMm, pxPerMm, info.color);
+      card.onclick = () => { fanEditor.selId = member.id; fanEditor.selJointId = null; setMode('assembly'); };
+      section.append(card);
+    }
+    groups.append(section);
+  }
+  container.replaceChildren(heading, help, groups);
+}
+
+let edit = 4, currentCamera = 'angle', activeDrag = null, pending = false;
+const ray = new THREE.Raycaster();
+const overlays = $('overlays');
+const points = fanEditor.offsets.map((_, i) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = 'point';
+  button.textContent = pointCode(i);
+  button.setAttribute('aria-label', '제어점 ' + pointCode(i));
+  button.addEventListener('click', () => setSelection(i));
+  overlays.append(button);
+  $('fan-point-select').add(new Option(pointCode(i), i));
+  return button;
+});
+const badges = panelColors.map((color, i) => {
+  const badge = document.createElement('span');
+  badge.className = 'badge';
+  badge.textContent = 'P' + (Math.floor(i / 2) + 1) + (i % 2 ? 'B' : 'A');
+  badge.style.background = color;
+  overlays.append(badge);
+  return badge;
+});
+const inputs = [...document.querySelectorAll('[data-fan-axis]')];
+
+function setSelection(index) {
+  edit = index;
+  $('fan-point-select').value = edit;
+  inputs.forEach((input, axis) => {
+    input.value = fanEditor.offsets[edit][axis];
+    input.max = axis === 2 && edit >= 6 ? 0 : 450;
+  });
+  points.forEach((button, i) => button.setAttribute('aria-pressed', i === edit));
+}
+
+
+function handleWorld(i) {
+  return fanSurface(fanU[i % 3], fanV[Math.floor(i / 3)]);
+}
+
+function pointerOnPlane(e, plane) {
+  const rect = renderer.domElement.getBoundingClientRect();
+  ray.setFromCamera(new THREE.Vector2(2 * (e.clientX - rect.left) / rect.width - 1,
+    1 - 2 * (e.clientY - rect.top) / rect.height), camera);
+  return ray.ray.intersectPlane(plane, new THREE.Vector3());
+}
+
+function queueModel() {
+  if (pending) return;
+  pending = true;
+  requestAnimationFrame(() => { pending = false; rebuild(); });
+}
+
+function finishEdit() {
+  saveFanState();
+  $('status').textContent = '이 브라우저에 편집값을 저장했어요.';
+}
+
+points.forEach((button, i) => {
+  button.addEventListener('pointerdown', e => {
+    if (e.button !== 0 || activeDrag) return;
+    const plane = new THREE.Plane().setFromNormalAndCoplanarPoint(camera.getWorldDirection(new THREE.Vector3()), handleWorld(i));
+    const hit = pointerOnPlane(e, plane);
+    if (!hit) return;
+    setSelection(i);
+    activeDrag = { i, pointer: e.pointerId, hit, plane, before: fanEditor.offsets[i].slice() };
+    orbit.enabled = false;
+    button.setPointerCapture(e.pointerId);
+  });
+  button.addEventListener('pointermove', e => {
+    if (!activeDrag || activeDrag.pointer !== e.pointerId) return;
+    const hit = pointerOnPlane(e, activeDrag.plane);
+    if (!hit) return;
+    const offset = hit.sub(activeDrag.hit).multiplyScalar(1 / SCALE).toArray();
+    fanEditor.offsets[i] = offset.map((d, axis) => fanOffsetLimit(i, axis, activeDrag.before[axis] + d));
+    setSelection(i);
+    queueModel();
+  });
+  function end(e) {
+    if (activeDrag?.pointer !== e.pointerId) return;
+    activeDrag = null;
+    orbit.enabled = true;
+    finishEdit();
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) button.addEventListener(event, end);
+});
+
+function frameModel() {
+  if (fanEditor.mode === 'members') return;
+  const box = new THREE.Box3().setFromObject(model);
+  if (box.isEmpty()) return;
+  const center = box.getCenter(new THREE.Vector3());
+  const direction = ({
+    angle: new THREE.Vector3(.58, .45, 1),
+    side: new THREE.Vector3(1, .035, .035),
+    top: new THREE.Vector3(.0001, 1, .001),
+  })[currentCamera].normalize();
+  const right = new THREE.Vector3().crossVectors(camera.up, direction).normalize();
+  const up = new THREE.Vector3().crossVectors(direction, right);
+  const slope = Math.tan(camera.fov * Math.PI / 360);
+  let distance = 2;
+  for (const x of [box.min.x, box.max.x]) for (const y of [box.min.y, box.max.y]) for (const z of [box.min.z, box.max.z]) {
+    const p = new THREE.Vector3(x, y, z).sub(center);
+    distance = Math.max(distance, p.dot(direction) + 1.22 * Math.max(
+      Math.abs(p.dot(right)) / camera.aspect, Math.abs(p.dot(up))) / slope);
+  }
+  orbit.target.copy(center);
+  camera.position.copy(center).addScaledVector(direction, distance);
+  orbit.update();
+}
+
+function setMode(mode) {
+  fanEditor.mode = mode;
+  const isSheet = mode === 'members' || mode === 'feasibility';
+  $('assembly-settings').hidden = mode !== 'assembly';
+  $('panel-info').hidden = mode !== 'panels';
+  $('member-info').hidden = mode !== 'members';
+  $('feasibility-info').hidden = mode !== 'feasibility';
+  $('sheets').hidden = !isSheet;
+  $('view3d').hidden = $('viewbar').hidden = isSheet;
+  document.querySelectorAll('[data-mode]').forEach(button => button.setAttribute('aria-pressed', button.dataset.mode === mode));
+  rebuild();
+  frameModel();
+}
+
+function render() {
+  requestAnimationFrame(render);
+  if (fanEditor.mode === 'members' || fanEditor.mode === 'feasibility') return;
+  orbit.update();
+  renderer.render(world, camera);
+  const width = $('viewport').clientWidth, height = $('viewport').clientHeight;
+  function align(element, worldPoint, visible) {
+    element.hidden = !visible;
+    if (!visible) return;
+    const position = worldPoint.clone().project(camera);
+    element.style.visibility = Math.abs(position.x) < 1 && Math.abs(position.y) < 1 && Math.abs(position.z) < 1 ? '' : 'hidden';
+    element.style.left = (position.x + 1) * width / 2 + 'px';
+    element.style.top = (1 - position.y) * height / 2 + 'px';
+  }
+  points.forEach((point, i) => align(point, handleWorld(i), fanEditor.mode === 'assembly' && $('show-points').checked));
+  badges.forEach((badge, i) => align(badge, panelLabels[i], fanEditor.mode === 'panels'));
+}
+
+$('fan-point-select').addEventListener('change', e => setSelection(Number(e.target.value)));
+$('show-points').addEventListener('change', e => { $('adjustments').hidden = !e.target.checked; });
+$('show-colors').addEventListener('change', rebuild);
+$('show-joints').addEventListener('change', rebuild);
+$('explode-rng').addEventListener('input', e => {
+  fanEditor.explode = Number(e.target.value);
+  $('explode-val').textContent = fanEditor.explode + '%';
+  rebuild();
+});
+$('seq-rng').addEventListener('input', e => {
+  fanEditor.seq = Number(e.target.value);
+  $('seq-val').textContent = fanEditor.seq + '%';
+  rebuild();
+});
+$('seq-play').addEventListener('click', () => {
+  if (seqTimer) { clearInterval(seqTimer); seqTimer = 0; $('seq-play').textContent = '▶ 순서 재생'; return; }
+  if (fanEditor.seq >= 100) fanEditor.seq = 0;
+  $('seq-play').textContent = '⏸ 정지';
+  seqTimer = setInterval(() => {
+    fanEditor.seq = Math.min(100, fanEditor.seq + 2);
+    $('seq-rng').value = fanEditor.seq;
+    $('seq-val').textContent = fanEditor.seq + '%';
+    rebuild();
+    if (fanEditor.seq >= 100) { clearInterval(seqTimer); seqTimer = 0; $('seq-play').textContent = '▶ 순서 재생'; }
+  }, 55);
+});
+$('clear-sel').addEventListener('click', () => { fanEditor.selId = fanEditor.selJointId = null; rebuild(); });
+inputs.forEach((input, axis) => {
+  input.addEventListener('input', () => {
+    if (input.value === '') return;
+    fanEditor.offsets[edit][axis] = fanOffsetLimit(edit, axis, input.value);
+    queueModel();
+  });
+  input.addEventListener('change', () => { setSelection(edit); finishEdit(); });
+});
+for (const button of document.querySelectorAll('[data-mode]')) {
+  button.addEventListener('click', () => setMode(button.dataset.mode));
+}
+for (const button of document.querySelectorAll('[data-camera]')) {
+  button.addEventListener('click', () => {
+    currentCamera = button.dataset.camera;
+    for (const b of document.querySelectorAll('[data-camera]')) b.setAttribute('aria-pressed', b === button);
+    frameModel();
+  });
+}
+$('reset-points').addEventListener('click', () => {
+  fanEditor.offsets.forEach(point => point.fill(0));
+  setSelection(edit);
+  rebuild();
+  frameModel();
+  finishEdit();
+});
+$('save-points').addEventListener('click', () => {
+  const url = URL.createObjectURL(new Blob([JSON.stringify(fanState(), null, 2)], { type: 'application/json' }));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = 'canopy-controls.json';
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 1000);
+});
+$('load-points').addEventListener('click', () => $('file-points').click());
+$('file-points').addEventListener('change', async e => {
+  const file = e.target.files?.[0];
+  if (!file) return;
+  try {
+    const data = JSON.parse(await file.text());
+    if (data.version !== 1 || data.offsets?.length !== 9 || !data.offsets.every(point =>
+      Array.isArray(point) && point.length === 3 && point.every(Number.isFinite))) throw new Error('invalid edit file');
+    fanEditor.offsets = data.offsets.map((point, i) => point.map((value, axis) => fanOffsetLimit(i, axis, value)));
+    setSelection(edit);
+    rebuild();
+    frameModel();
+    finishEdit();
+  } catch { $('status').textContent = '편집기에서 내보낸 제어점 JSON을 선택해 주세요.'; }
+  e.target.value = '';
+});
+new ResizeObserver(() => {
+  const w = $('viewport').clientWidth, h = $('viewport').clientHeight;
+  if (!w || !h) return;
+  renderer.setSize(w, h, false);
+  camera.aspect = w / h;
+  camera.updateProjectionMatrix();
+  frameModel();
+}).observe($('viewport'));
+setSelection(4);
+setMode('assembly');
+render();
+</script></body></html>
+

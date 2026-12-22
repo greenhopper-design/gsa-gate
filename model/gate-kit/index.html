@@ -1,0 +1,395 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>개원 게이트 P1S 조립 키트</title>
+<meta name="claude:search" content="건축전문대학원 5층 복도 게이트를 3D 프린터(Bambu P1S) 한 판에 들어가는 평판 부품으로 나눈 조립 키트 보기 페이지. 반턱 홈으로 끼우는 순서를 3D로 재생하고, 출력판 배치와 부품마다 맞물리는 짝·끼우는 방향을 확인한다. 대각 격자(다이아그리드) 합판 구조 모형, 반턱 짜임 키트.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#15181c);--ink:light-dark(#16181b,#eef0f2);--mute:light-dark(#5d636b,#a5acb5);--line:light-dark(#dfe2e6,#2c3239);--panel:light-dark(#f4f5f7,#1d2126);--G:#4c8f6f;--P:#2f3b45;--B:#3b69b8;--R:#c8524a;--L:#8a5fb5;--K:#d9a441;--acc:#3b69b8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Noto Sans KR",system-ui,sans-serif;overflow-x:clip}
+a{color:var(--acc)}
+header{display:flex;flex-wrap:wrap;gap:12px 20px;align-items:center;justify-content:space-between;padding:14px clamp(16px,3vw,32px);border-bottom:1px solid var(--line)}
+h1{font-size:clamp(24px,3.4vw,38px);line-height:1.05;margin:0;font-weight:900}
+h2{font-size:24px;line-height:1.15;margin:0 0 10px;font-weight:800}
+.sub{color:var(--mute);margin:4px 0 0;font-size:15px}
+select,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 12px}
+button{cursor:pointer}button[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.top{display:grid;grid-template-columns:minmax(0,1.55fr) minmax(0,1fr);border-bottom:1px solid var(--line)}
+#view{position:relative;height:min(74vh,720px);background:light-dark(#eef1f4,#0f1215)}
+#view canvas{display:block;width:100%;height:100%;touch-action:none}
+#load{position:absolute;inset:0;display:grid;place-items:center;color:var(--mute);font-size:15px}
+#tip{position:absolute;left:12px;bottom:10px;font-size:13px;color:var(--mute);pointer-events:none}
+aside{padding:18px clamp(16px,2.4vw,28px);display:flex;flex-direction:column;gap:16px;border-left:1px solid var(--line)}
+.kpi{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.kpi div{background:var(--panel);border-radius:10px;padding:10px 12px}
+.kpi b{display:block;font-size:clamp(19px,2vw,26px);line-height:1.1;font-weight:800;white-space:nowrap}
+.kpi span{font-size:13px;color:var(--mute)}
+.kpi .ok b{color:var(--G)}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+input[type=range]{width:100%;height:44px;accent-color:var(--ink)}
+.fam{display:inline-flex;align-items:center;gap:6px}
+.dot{width:12px;height:12px;border-radius:3px;display:inline-block}
+#info{background:var(--panel);border-radius:10px;padding:12px 14px;font-size:15px;min-height:92px}
+#info b{font-size:18px}
+#step-label{font-size:15px}
+.stages{display:grid;grid-template-columns:repeat(auto-fill,minmax(52px,1fr));gap:4px;font-size:13px}
+.stages div{border-top:6px solid;padding-top:4px;color:var(--mute)}
+.stages div.on{color:var(--ink);font-weight:700}
+section{padding:28px clamp(16px,3vw,32px);border-bottom:1px solid var(--line);max-width:1400px;margin:0 auto}
+#plates{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:14px}
+#plates figure{margin:0;background:var(--panel);border-radius:10px;padding:8px}
+#plates svg{width:100%;height:auto;display:block;background:light-dark(#ffffff,#22272d);border-radius:6px}
+#plates figcaption{font-size:13px;color:var(--mute);padding:6px 2px 0;display:flex;justify-content:space-between}
+#plates polygon{stroke:light-dark(#222,#000);stroke-width:.35;cursor:pointer}
+#plates polygon.sel{stroke:var(--ink);stroke-width:1.6}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:24px}
+ul{padding-inline-start:1.2em;margin:6px 0}li{margin:4px 0}
+code{font-size:14px;background:var(--panel);padding:1px 5px;border-radius:4px;overflow-wrap:anywhere}
+.path{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin:6px 0}
+.small{font-size:13px;color:var(--mute)}
+table{border-collapse:collapse;width:100%;font-size:15px}th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+td.n,th.n{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}tr.sum td{font-weight:800;border-top:2px solid var(--ink)}
+.inputs{display:grid;grid-template-columns:repeat(auto-fill,minmax(210px,1fr));gap:8px 14px;margin:10px 0 16px}
+.inputs label{display:flex;flex-direction:column;font-size:13px;color:var(--mute);gap:2px}
+.inputs input{font:inherit;font-size:16px;min-height:40px;border-radius:8px;border:1px solid var(--line);background:var(--panel);color:var(--ink);padding:0 10px}
+.big{font-size:clamp(26px,3vw,36px);font-weight:900;line-height:1.1}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:10px;margin:10px 0}
+.cards div{background:var(--panel);border-radius:10px;padding:10px 12px}.cards b{display:block;font-size:22px}.cards span{font-size:13px;color:var(--mute)}
+.cards .ok b{color:var(--G)}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}aside{border-left:0;border-top:1px solid var(--line)}#view{height:58vh}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <h1>개원 게이트 P1S 조립 키트</h1>
+    <p class="sub">리브·용마루·대각 두 겹·길이 띠, 다섯 계열 평판을 반턱 홈으로 엮어 스스로 서는 짜임 — 모든 부품이 P1S 한 판(240 mm) 안</p>
+  </div>
+  <div class="row">
+    <label for="scale" class="small">축척</label>
+    <select id="scale">
+      <option value="1-8">1:8 모형 (37.5 cm, 칸 15)</option>
+      <option value="1-10">1:10 모형 (30 cm, 칸 13)</option>
+      <option value="1-12">1:12 모형 (25 cm, 칸 11)</option>
+      <option value="coupon">시험 조립편 1:8 (먼저 뽑기)</option>
+    </select>
+    <a href="../index.html">5층 게이트 페이지</a> <a href="../../" target="_top">발표 자료</a>
+  </div>
+</header>
+
+<div class="top">
+  <div id="view"><div id="load">키트 불러오는 중…</div><div id="tip">끌어서 돌리기 · 부품 누르면 짝 표시</div></div>
+  <aside>
+    <div class="kpi" id="kpi"></div>
+    <div>
+      <div class="row" style="justify-content:space-between"><span id="step-label">조립 순서</span><span class="row"><button id="play" aria-pressed="false">▶ 재생</button><button id="all">완성</button></span></div>
+      <input type="range" id="step" min="0" max="100" value="100" step="0.01" aria-label="조립 단계">
+      <div class="stages" id="stages"></div>
+    </div>
+    <div class="row" id="fams"></div>
+    <div id="info">부품을 누르면 이름, 출력판, 맞물리는 짝, 끼우는 방향이 나와요.</div>
+  </aside>
+</div>
+
+<section>
+  <h2>짜임 점검 — 무너지지 않게</h2>
+  <p class="small">형상만 본 점검이에요(무게·하중 계산 아님). 부품을 점, 반턱 맞물림을 선으로 놓고 셌어요.</p>
+  <div class="cards" id="struct"></div>
+  <p class="small" id="struct-note"></p>
+</section>
+
+<section>
+  <h2>예산 견적</h2>
+  <p class="small">단가는 바꿀 수 있어요. 바꾸면 바로 다시 계산해요. 기본값은 아래 출처와 가정이에요 — 실제 구매 전 다시 확인하세요.</p>
+  <div class="inputs" id="price"></div>
+  <h3>모형 키트 (P1S 출력) — 세 축척</h3>
+  <div id="bud-kit" style="overflow-x:auto"></div>
+  <h3>실물 게이트 (18 mm 자작합판 + CNC)</h3>
+  <div id="bud-real" style="overflow-x:auto;max-width:860px"></div>
+  <p class="small" id="bud-note"></p>
+</section>
+
+<section>
+  <h2>출력판 배치</h2>
+  <p class="small" id="plate-note"></p>
+  <div id="plates"></div>
+</section>
+
+<section>
+  <div class="cols">
+    <div>
+      <h2>왜 끼워지고, 왜 서나</h2>
+      <ul>
+        <li>복도를 남·북 두 구역으로 나누고, 구역마다 <b>끼우는 방향 하나</b>(복도 안쪽 아래 → 벽·천장 쪽 위)를 정했어요. <b>대각 판 B·R</b>과 <b>길이 띠 L(보라)</b>은 모두 그 방향을 품는 평면이라, 한 판에 홈이 몇 개든 한 번에 밀려 들어가요.</li>
+        <li><b>아치 리브(초록)</b>는 복도와 직각인 단면 판이에요. 가운데 조각이 천장 한가운데를 넘어 남·북 웹을 같이 물어서, 두 구역이 키 없이도 한 덩어리가 돼요.</li>
+        <li><b>용마루 띠(검정)</b>는 천장 한가운데를 복도 방향으로 달리며 모든 리브 꼭대기를 묶어요. 리브를 세운 뒤 아래에서 위로 밀어 올려요.</li>
+        <li><b>길이 띠 L</b>은 벽·천장을 따라 복도 방향으로 달려요. 가장 낮은 띠는 바닥 바로 위에서 리브 발을 묶어요. 홈은 다른 교차와 겹치지 않게 칸의 1/4만큼 비켜 놓았어요.</li>
+        <li>홈 방향은 조립 순서로 정해요: 먼저 놓인 부품은 안쪽(복도 쪽) 홈, 나중에 들어오는 부품은 바깥 홈. 그래서 반씩 파고 끼우면 면이 평평하게 맞아요.</li>
+        <li>맞물림이 둘 이하인 구석 자투리 판은 뺐어요. 남은 부품은 모두 <b>세 곳 이상</b> 물려 있고, 어느 맞물림 하나가 빠져도 갈라지지 않아요 (아래 짜임 점검).</li>
+        <li>판이 길어 한 판에 안 들어가면 끼우는 방향과 나란한 선으로 잘라 <b>나비장 키(노랑)</b>로 이어요. 키는 덧붙임이고, 짜임은 키 없이도 한 덩어리예요.</li>
+      </ul>
+    </div>
+    <div>
+      <h2>조립 검사</h2>
+      <div id="check"></div>
+      <p class="small">부품마다 판 안쪽 점을 찍어, 조립 순서대로 끼우는 동안(밀고 들어가는 길 9단계)과 다 끼운 뒤 다른 부품 안에 점이 들어가는지 셌어요. 일부러 반대 방향으로 끼우거나 홈을 좁히면 수천 곳이 걸리는 것으로 검사가 제대로 잡는지 확인했어요.</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <div class="cols">
+    <div>
+      <h2>파일</h2>
+      <p class="small">내려받아 Bambu Studio에서 여세요.</p>
+      <div id="files"></div>
+    </div>
+    <div>
+      <h2>뽑는 법</h2>
+      <ul>
+        <li><b>시험 조립편부터</b>: 홈 여유 0.10 · 0.15 · 0.25 mm 세 판 중 손으로 꽉 끼워지는 것을 고르고, 그 값으로 전체를 다시 만들어요 (<code>--clr</code>).</li>
+        <li>PLA, 층 0.2 mm, 벽 3줄, 채움 20%, 서포트 없음 — 판이 출력판에 눕혀져 있어요.</li>
+        <li>조립: 리브 → 용마루 띠 → 남쪽 B → R → L → 북쪽 B → R → L → 나비장 키. 위 재생 버튼 순서 그대로예요. 리브는 다 끼울 때까지 받침(책·상자)으로 세워 두세요.</li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const COL = { G: '#4c8f6f', P: '#2f3b45', B: '#3b69b8', R: '#c8524a', L: '#8a5fb5', K: '#d9a441' };
+const NAME = { G: '아치 리브', P: '용마루 띠', B: '대각 판 B', R: '대각 판 R', L: '길이 띠 L', K: '나비장 키' };
+const SRC = {
+  '1-8': { url: './1-8/kit.json', dir: '1-8' }, '1-10': { url: './1-10/kit.json', dir: '1-10' },
+  '1-12': { url: './1-12/kit.json', dir: '1-12' }, coupon: { url: './coupon_1-8/coupon.json', dir: 'coupon_1-8' } };
+const DL = a => a.map(([t, f]) => `<div class="path"><a href="files/${f}" download>${t}</a></div>`).join('');
+const REAL_DL = [['실물 18 mm 합판 도면 (DXF)', 'plywood-18T-dxf.zip'], ['실물 9 mm 합판 도면 (DXF)', 'plywood-9T-dxf.zip']];
+
+// ── 3D ──
+const view = $('view');
+const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); view.prepend(renderer.domElement);
+const scene = new THREE.Scene();
+const cam = new THREE.PerspectiveCamera(35, 1, 1, 20000);
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.6));
+const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 1.4); scene.add(sun);
+let group = null, items = [], data = null, kind = '1-8', sel = null, playing = false;
+const P3 = (x, y, z) => new THREE.Vector3(x, z, -y);
+
+function size() { const r = view.getBoundingClientRect(); renderer.setSize(r.width, r.height, false); cam.aspect = r.width / r.height; cam.updateProjectionMatrix(); }
+const ro = new ResizeObserver(size); ro.observe(view);
+
+function mesh(v, t, col) {
+  const pos = new Float32Array(v.length);
+  for (let i = 0; i < v.length; i += 3) { pos[i] = v[i]; pos[i + 1] = v[i + 2]; pos[i + 2] = -v[i + 1]; }
+  const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setIndex(t); g.computeVertexNormals();
+  return new THREE.Mesh(g, new THREE.MeshStandardMaterial({ color: col, roughness: .75, metalness: 0, side: THREE.DoubleSide, transparent: true }));
+}
+
+function build() {
+  if (group) { scene.remove(group); group.traverse(o => { o.geometry?.dispose(); o.material?.dispose(); }); }
+  group = new THREE.Group(); items = [];
+  const pieces = data.pieces, keys = data.keys || [];
+  for (const p of pieces) {
+    const m = mesh(p.v, p.t, COL[p.f]); m.userData = p; group.add(m);
+    items.push({ m, p, step: p.step, dir: P3(...p.dir), s: p.s });
+  }
+  const n = pieces.length;
+  for (const k of keys) { const m = mesh(k.v, k.t, COL.K); m.userData = { ...k, f: 'K' }; group.add(m); items.push({ m, p: m.userData, step: n + 1, dir: P3(0, 0, 0), s: 0 }); }
+  scene.add(group);
+  const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
+  ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(-.75, .45, .9).multiplyScalar(sz * 1.05)); cam.near = sz / 100; cam.far = sz * 20; cam.updateProjectionMatrix();
+  const st = $('step'); st.max = n + (keys.length ? 1 : 0); st.value = st.max; setStep(+st.value);
+}
+
+// 조립 단계: 값 t 에서 step ≤ t 인 부품은 제자리, 지금 부품은 끼우는 방향으로 밀려 들어옴
+function setStep(t) {
+  for (const it of items) {
+    const f = t - (it.step - 1);
+    it.m.visible = f > 0 && famOn[it.p.f];
+    const k = Math.max(0, Math.min(1, f));
+    it.m.position.copy(it.dir).multiplyScalar(it.s * 2.5 * (1 - k));
+  }
+  const cur = items.filter(it => it.step === Math.ceil(t));
+  const n = data.pieces.length;
+  $('step-label').textContent = t >= +$('step').max ? `완성 — 부품 ${n}개${data.keys?.length ? ` + 키 ${data.keys.length}개` : ''}` :
+    `${Math.ceil(t)} / ${n}단계 · ${cur.length ? esc(cur[0].p.id) + ' ' + NAME[cur[0].p.f] : ''}`;
+  const stg = stages(); const ci = Math.ceil(t);
+  $('stages').innerHTML = stg.map(s => `<div class="${ci >= s.a && ci <= s.b ? 'on' : ''}" style="border-color:${s.c}">${s.l}<br>${s.n}</div>`).join('');
+}
+function stages() {
+  const ps = data.pieces, out = [];
+  const lab = p => p.f === 'G' || p.f === 'P' ? p.f : (p.z || 'S') + p.f;
+  const L = { G: '리브', P: '용마루', SB: '남 B', SR: '남 R', SL: '남 L', NB: '북 B', NR: '북 R', NL: '북 L' };
+  for (const p of ps) { const l = lab(p); const o = out[out.length - 1]; if (o && o.k === l) { o.b = p.step; o.n++; } else out.push({ k: l, a: p.step, b: p.step, n: 1, l: L[l] || l, c: COL[p.f] }); }
+  if (data.keys?.length) out.push({ k: 'K', a: ps.length + 1, b: ps.length + 1, n: data.keys.length, l: '키', c: COL.K });
+  return out;
+}
+
+const famOn = Object.fromEntries(Object.keys(NAME).map(f => [f, true]));
+$('fams').innerHTML = Object.keys(NAME).map(f => `<button class="fam" data-f="${f}" aria-pressed="true"><span class="dot" style="background:${COL[f]}"></span>${NAME[f]}</button>`).join('');
+$('fams').addEventListener('click', e => { const b = e.target.closest('button'); if (!b) return; const f = b.dataset.f; famOn[f] = !famOn[f]; b.setAttribute('aria-pressed', famOn[f]); setStep(+$('step').value); });
+$('step').addEventListener('input', e => { stop(); setStep(+e.target.value); });
+$('all').addEventListener('click', () => { stop(); $('step').value = $('step').max; setStep(+$('step').max); });
+let last = 0;
+function stop() { playing = false; $('play').setAttribute('aria-pressed', 'false'); $('play').textContent = '▶ 재생'; }
+$('play').addEventListener('click', () => {
+  if (playing) return stop();
+  if (+$('step').value >= +$('step').max) $('step').value = 0;
+  playing = true; $('play').setAttribute('aria-pressed', 'true'); $('play').textContent = '❚❚ 멈춤'; last = performance.now();
+});
+
+// 고르기
+const ray = new THREE.Raycaster(), ndc = new THREE.Vector2(); let down = null;
+renderer.domElement.addEventListener('pointerdown', e => down = [e.clientX, e.clientY]);
+renderer.domElement.addEventListener('pointerup', e => {
+  if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 5) return;
+  const r = renderer.domElement.getBoundingClientRect(); ndc.set((e.clientX - r.left) / r.width * 2 - 1, -(e.clientY - r.top) / r.height * 2 + 1);
+  ray.setFromCamera(ndc, cam); const hit = ray.intersectObjects(items.filter(i => i.m.visible).map(i => i.m))[0];
+  pick(hit ? hit.object.userData.id : null);
+});
+function pick(id) {
+  sel = id; const p = items.find(i => i.p.id === id)?.p; const mates = new Set(p?.mates || (p?.of ? [p.of] : []));
+  for (const it of items) {
+    const on = !id || it.p.id === id || mates.has(it.p.id);
+    it.m.material.opacity = on ? 1 : .18; it.m.material.depthWrite = on;
+    it.m.material.emissive?.set(it.p.id === id ? 0x333333 : 0x000000);
+  }
+  document.querySelectorAll('#plates polygon').forEach(g => g.classList.toggle('sel', g.dataset.id === id));
+  if (!p) { $('info').textContent = '부품을 누르면 이름, 출력판, 맞물리는 짝, 끼우는 방향이 나와요.'; return; }
+  const d = p.dir ? p.dir.map(v => (v ? -v : 0).toFixed(2)).join(', ') : '';   // 부품은 +d 쪽에서 −d 로 움직여 들어감
+  $('info').innerHTML = `<b>${esc(p.id)}</b> · ${NAME[p.f]}${p.z ? ' · ' + (p.z === 'S' ? '남쪽' : '북쪽') : ''}<br>` +
+    (p.f === 'K' ? `${esc(p.of)} 와 다음 조각을 잇는 키 · 판에 수직으로 눌러 끼움` :
+      `조립 ${p.step}번째${p.plate ? ' · 출력판 ' + p.plate : ''}<br>${mates.size ? `맞물리는 짝 ${mates.size}개: ${[...mates].map(esc).join(' ')}<br>` : ''}` +
+      (p.f === 'G' ? '먼저 세움 (복도 방향과 직각 판)' : p.f === 'P' ? `리브를 다 세운 뒤 천장 한가운데 아래에서 위로 ${p.s} mm 밀어 올림` : `복도 안쪽 아래에서 ${p.z === 'N' ? '북쪽' : '남쪽'} 벽·천장 쪽 위로 ${p.s} mm 밀어 넣음<br><span class="small">움직이는 방향 (x 복도, y 남→북, z 위) = (${d})</span>`));
+}
+
+function plates() {
+  const P = data.plate_items || data.plates, bed = data.bed || 240, fam = {};
+  for (const p of data.pieces) fam[p.id] = p.f; for (const k of data.keys || []) fam[k.id] = 'K';
+  const ff = id => fam[id] || (id.split('-')[1] || 'G')[0];
+  $('plates').innerHTML = P.map((pl, i) => `<figure><svg viewBox="0 0 256 256" role="img" aria-label="출력판 ${i + 1}"><rect x="0" y="0" width="256" height="256" fill="none" stroke="currentColor" stroke-opacity=".25"/>` +
+    pl.map(it => { const o = it.o, pts = []; for (let j = 0; j < o.length; j += 2) pts.push(`${(o[j] + it.x).toFixed(1)},${(256 - o[j + 1] - it.y).toFixed(1)}`);
+      return `<polygon data-id="${esc(it.id)}" points="${pts.join(' ')}" fill="${COL[ff(it.id)]}"><title>${esc(it.id)}</title></polygon>`; }).join('') +
+    `</svg><figcaption><span>판 ${i + 1}</span><span>${pl.length}조각</span></figcaption></figure>`).join('');
+  $('plate-note').textContent = `${P.length}판 · 판 하나 256×256 mm (부품은 안전 범위 ${bed} mm 안) · 조각을 누르면 3D에서 찾아 줘요`;
+}
+$('plates').addEventListener('click', e => { const g = e.target.closest('polygon'); if (g) pick(sel === g.dataset.id ? null : g.dataset.id); });
+
+function structPanel(s) {
+  const t = s.struct; if (!t) { $('struct').innerHTML = ''; return; }
+  $('struct').innerHTML = [
+    [t.comps_no_keys === 1 ? '한 덩어리' : t.comps_no_keys + '덩어리', '나비장 키를 다 빼도', t.comps_no_keys === 1],
+    [t.bridges, '하나만 빠져도 갈라지는 맞물림', t.bridges === 0],
+    [t.min_mates + '곳', '부품 하나가 물린 가장 적은 수', t.min_mates >= 3],
+    [t.mean_mates + '곳', '부품 하나가 물린 평균'],
+    [t.feet, '바닥을 딛는 리브 발'],
+    [`${t.max_span} mm`, `홈 없이 가장 길게 뻗은 곳 (${esc(t.max_span_id)})`],
+    [`${t.min_lip} mm`, `홈 사이 가장 얇은 살 (${esc(t.min_lip_id)}, 어림)`],
+  ].map(([b, l, ok]) => `<div class="${ok ? 'ok' : ''}"><b>${b}</b><span>${l}</span></div>`).join('');
+  const fam = s.by_family || {};
+  $('struct-note').textContent = `계열별 부품: 리브 ${fam.G || 0} · 용마루 ${fam.P || 0} · B ${fam.B || 0} · R ${fam.R || 0} · L ${fam.L || 0}` +
+    (s.dropped?.length ? ` · 맞물림이 둘 이하라 뺀 구석 판 ${s.dropped.length}개 (${s.dropped.join(' ')})` : '');
+}
+
+// ── 예산 ──
+const PRICE = [
+  ['pla', 'PLA 1 kg (원)', 28000], ['fill', '출력 채움 (속 꽉 찬 무게 대비)', 0.9], ['gph', '출력 속도 (g/시간)', 22], ['kwh', '전기 (원/kWh)', 160],
+  ['wage', '조립 시급 (원, 0 = 직접)', 10320], ['minj', '맞물림 하나 끼우는 시간 (분, 모형)', 0.4],
+  ['sheet', '자작합판 18T 1220×2440 한 장 (원)', 74500], ['nest', '합판 쓰는 비율 (배치 효율)', 0.6], ['cnc', 'CNC 가공 (원/시간)', 40000],
+  ['feed', 'CNC 실제 자르는 속도 (m/분, 18T 여러 번)', 1.2], ['minr', '맞물림 하나 끼우는 시간 (분, 실물)', 3], ['etc', '운반·마감·소모품 (원)', 250000], ['cont', '예비비 (%)', 10],
+];
+const pv = Object.fromEntries(PRICE.map(([k, , v]) => [k, v]));
+$('price').innerHTML = PRICE.map(([k, l, v]) => `<label>${l}<input type="number" id="pr-${k}" value="${v}" step="any" min="0"></label>`).join('');
+$('price').addEventListener('input', e => { const k = e.target.id.slice(3); pv[k] = +e.target.value || 0; budget(); });
+let SUM = null, REAL = null;
+const won = v => Math.round(v / 100) * 100 >= 1e4 ? `${(Math.round(v / 1000) * 1000).toLocaleString('ko-KR')}원` : `${Math.round(v).toLocaleString('ko-KR')}원`;
+function budget() {
+  if (!SUM) return;
+  const rows = ['1-8', '1-10', '1-12'].filter(k => SUM[k]).map(k => {
+    const s = SUM[k], g = s.solid_g * pv.fill * 1.08, h = g / pv.gph + s.plates * 0.2, asm = (s.joints * pv.minj + s.keys * 1) / 60;
+    const cost = g / 1000 * pv.pla + h * 0.11 * pv.kwh, lab = asm * pv.wage;
+    return { k, s, g, h, asm, cost, lab };
+  });
+  $('bud-kit').innerHTML = `<table><thead><tr><th>축척</th><th class="n">부품·키</th><th class="n">출력판</th><th class="n">PLA</th><th class="n">출력 시간</th><th class="n">조립</th><th class="n">재료+전기</th><th class="n">조립 인건비</th></tr></thead><tbody>` +
+    rows.map(r => `<tr><td>1:${r.k.split('-')[1]}</td><td class="n">${r.s.pieces}·${r.s.keys}</td><td class="n">${r.s.plates}판</td><td class="n">${(r.g / 1000).toFixed(2)} kg</td><td class="n">${Math.round(r.h)}시간</td><td class="n">${r.asm.toFixed(1)}시간</td><td class="n">${won(r.cost)}</td><td class="n">${won(r.lab)}</td></tr>`).join('') +
+    `</tbody></table><p class="small">PLA ${Math.ceil(rows[0].g / 1000)}롤이면 1:8 한 벌. 출력 시간은 P1S 한 대 기준 (판마다 12분 준비 포함), 시험 조립편 3판은 따로 약 ${Math.round(3 * 0.2 + 60 / pv.gph)}시간.</p>`;
+  const R = REAL; if (!R) { $('bud-real').innerHTML = '<p class="small">실물 계산 파일을 못 읽었어요.</p>'; return; }
+  const area = R.face_cm2 / 1e4, sheets = Math.ceil(area / (1.22 * 2.44 * pv.nest)), cut = R.cut_m;
+  const cncH = cut / pv.feed / 60 + sheets * 0.25, asmH = (R.joints * pv.minr + R.keys * 5) / 60;
+  const items = [
+    [`자작합판 18T ${sheets}장 (판 면적 ${area.toFixed(1)} m² ÷ 장당 ${(1.22 * 2.44).toFixed(2)} m² × ${pv.nest})`, sheets * pv.sheet],
+    [`CNC 가공 ${cncH.toFixed(1)}시간 (자르는 길이 ${Math.round(cut)} m + 장마다 15분)`, cncH * pv.cnc],
+    [`조립 ${asmH.toFixed(0)}시간 (맞물림 ${R.joints}곳 · 키 ${R.keys}개)`, asmH * pv.wage],
+    ['운반(용달)·사포·오일·소모품', pv.etc],
+  ];
+  const sub = items.reduce((a, [, v]) => a + v, 0), cont = sub * pv.cont / 100;
+  $('bud-real').innerHTML = `<p class="big">${won(sub + cont)}</p><table><tbody>` + items.map(([l, v]) => `<tr><td>${l}</td><td class="n">${won(v)}</td></tr>`).join('') +
+    `<tr><td>예비비 ${pv.cont}%</td><td class="n">${won(cont)}</td></tr><tr class="sum"><td>합계</td><td class="n">${won(sub + cont)}</td></tr></tbody></table>` +
+    `<p class="small">실물판은 생성기를 실제 크기로 돌린 결과예요: 판 두께 18 mm, 홈 여유 0.5 mm, 부품 ${R.pieces}개 (모두 합판 한 장 1.2×2.4 m 안), 칸 ${R.cells}개, 부딪힘 ${(R.check?.final_hits || 0) + (R.check?.sweep_hits || 0)}. 재료만은 ${won(sheets * pv.sheet)}.</p>` +
+    `<p class="small"><b>무게 약 ${Math.round(area * 0.018 * 650)} kg</b> (자작합판 650 kg/m³ 어림) — 바닥에 리브 발 ${R.struct?.feet || ''}개로 나눠 실려요. 실제로 세우려면 구조 검토가 따로 필요해요.</p>` +
+    `<p class="small">비스듬히 만나는 홈은 판 아래·위 면 위치가 달라요. 시트별 DXF에 두 면을 다른 레이어(CUT_BOTTOM 빨강, CUT_TOP 파랑)로 넣었어요. 3축 CNC면 두 선을 합친 모양으로 자르고 홈이 조금 헐거워져요. 5축이면 그대로 비스듬히 자를 수 있어요.</p>`;
+  $('bud-note').innerHTML = '기본 단가 출처·가정: 자작합판 러시아 S/BB 18T 74,500원 (<a href="https://m.cafe.daum.net/r-mar-t/WrMc/1765" target="_blank" rel="noopener">인천 합판 판매 카페 게시 2026</a>, 등급·시기에 따라 66,000–95,000원) · CNC 시간당 2만 원 사례가 있지만 (<a href="https://soomgo.com/profile/users/7391090" target="_blank" rel="noopener">숨고 한 업체, 자재 별도</a>) 업체마다 달라 4만 원으로 잡음 · PLA 리필 1 kg 19.99달러 (<a href="https://asia.store.bambulab.com/collections/pla/products/pla-basic-filament" target="_blank" rel="noopener">Bambu 아시아 스토어</a>) + 배송 → 28,000원 · 시급 = 2026 최저임금 10,320원 · 전기·출력 속도·조립 시간은 어림이에요.';
+}
+fetch('./summary.json').then(r => r.json()).then(d => { SUM = d; REAL = d.real || null; budget(); }).catch(() => {});
+
+function panels() {
+  const s = data.stats, dir = SRC[kind].dir;
+  if (s) {
+    const c = s.check || {}, hits = (c.final_hits || 0) + (c.sweep_hits || 0) + (c.floor_hits || 0) + (c.room_hits || 0);
+    $('kpi').innerHTML = [[s.pieces, '부품'], [s.keys, '나비장 키'], [s.plates, '출력판'], [s.joints, '반턱 맞물림'], [`${(s.solid_g / 1000).toFixed(2)}kg`, 'PLA (속 꽉 찬 기준)'], [hits, '부딪힘', hits === 0]]
+      .map(([b, t, ok]) => `<div class="${ok ? 'ok' : ''}"><b>${b}</b><span>${t}</span></div>`).join('');
+    structPanel(s);
+    $('check').innerHTML = `<p>다 끼운 뒤 겹침 <b>${c.final_hits}</b> · 밀어 넣는 동안 걸림 <b>${c.sweep_hits}</b> · 바닥 뚫음 <b>${c.floor_hits}</b> · 벽·천장 넘음 <b>${c.room_hits}</b> (가까운 부품 쌍 ${c.final_pairs}개 검사)</p>` +
+      `<p class="small">게이트 ${s.gate_mm.map(v => Math.round(v)).join(' × ')} mm · 판 두께 ${s.T} mm · 홈 여유 한쪽 ${s.clr} mm · 대각 판 간격 ${s.plane_spacing} mm · 바닥에서 ${s.z_bot} mm 띄움 · 천장 가운데 ${s.ridge_gap} mm 틈 · 가장 긴 밀어 넣기 ${s.slide} mm</p>`;
+    $('files').innerHTML = DL([['출력판·부품 STL (zip)', `kit-${dir}-stl.zip`], ['부품표: 조립 순서와 짝 (CSV)', `kit-${dir}-parts.csv`], ...REAL_DL]);
+  } else {
+    const r = data.rows; const hits = r.reduce((a, x) => a + x.check.final_hits + x.check.sweep_hits, 0);
+    $('kpi').innerHTML = [[r[0].pieces, '판 (한 벌)'], [r.length, '홈 여유 벌'], [data.plates, '출력판'], [r[0].joints, '반턱 맞물림'], [`${r[0].clr}–${r[r.length - 1].clr}`, '홈 여유 mm (세 벌)'], [hits, '부딪힘', hits === 0]]
+      .map(([b, t, ok]) => `<div class="${ok ? 'ok' : ''}"><b style="${String(b).length > 6 ? 'font-size:18px' : ''}">${b}</b><span>${t}</span></div>`).join('');
+    $('check').innerHTML = r.map(x => `<p>여유 ${x.clr} mm: 리브 1 · B ${x.B} · R ${x.R} · L ${x.L}, 맞물림 ${x.joints}곳 — 겹침 ${x.check.final_hits} · 걸림 ${x.check.sweep_hits}</p>`).join('') +
+      '<p class="small">1:8 게이트 남쪽 벽에서 두 번째 리브와 그 둘레를 그대로 잘라 낸 조각이에요. 네 계열(리브·B·R·L)이 다 들어 있어요.</p>';
+    $('struct').innerHTML = ''; $('struct-note').textContent = '시험 조립편은 전체 짜임 점검 대상이 아니에요. 축척을 고르면 보여요.';
+    $('files').innerHTML = DL([['홈 여유 0.10 mm', 'coupon-010.stl'], ['홈 여유 0.15 mm', 'coupon-015.stl'], ['홈 여유 0.25 mm', 'coupon-025.stl'], ...REAL_DL]);
+  }
+}
+
+async function load(k) {
+  kind = k; stop(); $('load').style.display = 'grid'; $('load').textContent = '키트 불러오는 중…';
+  try {
+    const res = await fetch(SRC[k].url); if (!res.ok) throw new Error(res.status);
+    const rd = res.body.getReader(), parts = []; let got = 0;
+    for (;;) { const { done, value } = await rd.read(); if (done) break; parts.push(value); got += value.length; $('load').textContent = `키트 불러오는 중… ${(got / 1048576).toFixed(1)} MB`; }
+    const d = JSON.parse(new TextDecoder().decode(await new Blob(parts).arrayBuffer()));
+    data = d.pieces ? d : { pieces: d.view.map(p => ({ ...p, mates: [] })), keys: [], plate_items: d.plate_items, rows: d.rows, plates: d.plates, bed: d.bed };
+    build(); plates(); panels(); pick(null); $('load').style.display = 'none';
+  } catch (e) { $('load').textContent = '키트 파일을 못 읽었어요: ' + e.message; }
+}
+$('scale').addEventListener('change', e => load(e.target.value));
+
+renderer.setAnimationLoop(t => {
+  if (playing && data) {
+    const st = $('step'), v = Math.min(+st.max, +st.value + (t - last) / 1000 * 2.2); last = t; st.value = v; setStep(v);
+    if (v >= +st.max) stop();
+  } else last = t;
+  ctl.update(); renderer.render(scene, cam);
+});
+size(); load($('scale').value);
+}
+</script>
+<script type="module">const h=self.claude?.hot,$=i=>document.getElementById(i),v=e=>/checkbox|radio/.test(e.type)?e.checked:e.value,was={},t={},L=new Promise(r=>addEventListener('DOMContentLoaded',r)).then(()=>document.querySelectorAll('input,textarea,select').forEach(e=>{if(/^[cr]|-o/.test(e.type)||!/[^a-z](file|select-m.*|pass(wd|words?|code|phrase|port)?|pwd|[a-z]*(secret|token)|(api|private)[\W_]*keys?|cc(n.*)?|(credit|debit)?card(n.*)?|cv[vc]|security[\W_]*(code|num.*)|ssn|iban|pin(code)?|t?otp|(account|routing)[\W_]*n(um(ber)?|o)|one-time)[^a-z]/i.test(['',e.type,e.id,e.name,e.autocomplete,e.ariaLabel,e.placeholder,e.labels?.[0]?.textContent,''].join().replace(/[A-Z]+/g,c=>' '+c)))was[e.id]=v(e)}));let n=0;for(const x of['keydown','pointerdown'])addEventListener(x,e=>e.isTrusted&&(n=0),true);addEventListener('input',e=>{t[e.target.id]=1;h?.snapshot(()=>({_:Object.keys(t).filter(i=>i in was&&$(i)).map(i=>[i,was[i],v($(i))]),n:n+1}))},true);h?.ready(async d=>{await L;if((n=d.n|0)<9)d._?.forEach(([i,a,b])=>{const e=$(i),c=e&&v(e);if(e&&was[i]===a&&c!==b)if(b===!!b)e.click();else if(e.value=b,e.value!==b)e.value=c;else for(const x of['input','change'])e.dispatchEvent(new Event(x,{bubbles:true}))})})</script>
+</body>
+</html>
