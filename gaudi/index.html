@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>매달린 건물</title>
+<meta name="description" content="가우디의 매단 모형을 뒤집지 않고 5층 복도에 그대로 단 안. 추를 끌면 사슬 곡선이 다시 계산된다.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#23262a;--mute:#565d66;--line:#d5d9de;--soft:#eef0f2;--b:#3b69b8;--bad:#b3261e;--pad:clamp(16px,2vw,28px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+h1,h2,p,ol,ul{margin:0} h1{font-size:22px} h2{font-size:17px} a{color:var(--b);text-underline-offset:.2em}
+button,select,input[type=number]{font:inherit;min-height:44px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);padding:0 14px}
+button{font-weight:600;cursor:pointer} button:hover{background:var(--soft)} button[aria-pressed=true]{background:var(--ink);color:#fff} button:disabled{opacity:.4;cursor:default}
+input[type=number]{width:6.2em;padding:0 8px} input[type=range]{width:100%;accent-color:var(--ink);min-height:28px}
+:focus-visible{outline:3px solid #e8502a;outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100dvh - 61px)}
+#view{position:relative;min-height:0;background:#cfd3d8;overflow:hidden} #view canvas{display:block;width:100%;height:100%;touch-action:none}
+.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none} .bar>*{pointer-events:auto}
+#top{top:12px} #bot{bottom:12px;background:#fff;border-radius:8px;padding:8px 14px} #bot label{flex:1;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#msg{position:absolute;left:12px;top:68px;background:var(--bad);color:#fff;padding:8px 14px;border-radius:6px;max-width:min(90%,34em)}
+aside{overflow:auto;border-left:1px solid var(--line);padding:18px var(--pad) 40px;display:grid;gap:22px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .mute{color:var(--mute);font-size:14px} summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px} summary::after{content:'+';font-weight:400;font-size:20px} details[open]>summary::after{content:'−'} aside details{border-top:1px solid var(--line)} aside details[open]{padding-bottom:14px} details>.row+.row{margin-top:10px} #chks{margin-left:auto;font-weight:400} #sum{margin:0;display:grid;grid-template-columns:repeat(3,auto);gap:12px;justify-content:space-between} #sum dt{font-size:14px;color:var(--mute)} #sum dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
+.ways{display:flex;flex-wrap:wrap;gap:6px} .ways button{padding:0 12px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px} .sl input{grid-column:1/-1} .sl b{font-variant-numeric:tabular-nums}
+#chk{list-style:none;padding:0;display:grid;gap:4px;font-size:14px} #chk li{padding-left:1.5em;text-indent:-1.5em} #chk li.x{color:var(--bad);font-weight:600}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto} #view{height:62dvh;position:sticky;top:0;z-index:2} aside{border-left:0;overflow:visible}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <main id="view" aria-label="복도에 매단 사슬 3D">
+    <div class="bar" id="top"><button data-view="hall">홀에서</button><button data-view="in">복도 안</button><button data-view="side">옆에서</button><button id="flip" aria-pressed="false">뒤집어 보기</button></div>
+    <p id="msg" role="alert" hidden></p>
+  </main>
+  <aside>
+    <div><h1>매달린 건물</h1><p class="mute">가우디의 매단 모형을 뒤집지 않고 그대로 두었어요. 바닥에 비친 모습에서만 바로 선 건물이 보여요.</p><p class="row" style="gap:4px 14px;margin-top:6px"><a href="../" target="_top">발표 자료</a><a href="../assembly/index.html">다른 방식</a></p></div>
+    <dl id="sum" aria-live="polite"></dl>
+    <div class="row"><label for="sel">추</label><select id="sel"></select></div>
+    <label class="sl"><span>탑 끝 높이</span><b id="v-tip"></b><input type="range" id="tip" min="0.3" max="2.2" step="0.01"></label>
+    <label class="sl"><span>추의 무게감</span><b id="v-c"></b><input type="range" id="c" min="1.8" max="2.4" step="0.05"></label>
+    <div class="row"><button id="reset">처음 모양</button><button id="csv">사슬 길이표</button><button id="dxf">천장 고정점 DXF</button></div>
+    <div>
+    <details id="chkd"><summary>검사 <b id="chks" style="margin-left:auto;font-weight:400"></b></summary><ul id="chk"></ul></details>
+    <details><summary>추가 뜻하는 것</summary><p>한 학번이 추 하나를 달아요. 추가 늘 때마다 곡선이 다시 움직여서 형태는 끝나지 않아요.</p></details>
+    <details><summary>현장에서 확인할 것</summary><ul style="padding-left:1.2em"><li>2.5 m 천장을 걷어 내야 3.6 m 슬래브에 달 수 있어요.</li><li>슬래브 높이와 매다는 하중, 덕트와 스프링클러</li><li>복도 유효 폭과 마감재 불연 기준</li><li>지팡이로 감지하기 어려운 탑 아래에 턱이나 난간이 필요한지</li><li>검은 석재 바닥의 미끄럼, 손이 닿는 줄의 안전</li></ul></details>
+    </div>
+    <p class="mute">황동 추를 위아래로 끌어도 돼요. 사슬은 2.4 mm 볼체인 1 m에 15 g으로 본 어림이에요.</p>
+  </aside>
+</div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import { Reflector } from 'three/addons/objects/Reflector.js';
+import { LineSegments2 } from 'three/addons/lines/LineSegments2.js';
+import { LineSegmentsGeometry } from 'three/addons/lines/LineSegmentsGeometry.js';
+import { LineMaterial } from 'three/addons/lines/LineMaterial.js';
+import * as C from './core.js';
+import { dxf } from '../assembly/core.js';
+import { loadSchool } from '../model/school.js';
+const $ = i => document.getElementById(i), O = [18.608, 22.561], W = (x, y, z) => [x + O[0], z, -(y + O[1])];   // 복도 좌표 → 세계 m
+const start = () => ({ N: C.TOWERS.N.map(v => [...v]), S: C.TOWERS.S.map(v => [...v]), c: 2.1 }); let P = start(), D = null, sel = 'N5';
+const view = $('view'), scene = new THREE.Scene(), ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), cam = new THREE.PerspectiveCamera(50, 1, .05, 120), ctl = new OrbitControls(cam, ren.domElement);
+ren.setPixelRatio(Math.min(devicePixelRatio, 2)); scene.background = new THREE.Color('#cfd3d8'); view.prepend(ren.domElement); ctl.zoomToCursor = true; ctl.minDistance = .3; ctl.maxDistance = 25; scene.add(new THREE.HemisphereLight('#ffffff', '#a8a8ac', 2.3));
+const navy = new THREE.MeshStandardMaterial({ color: '#1E2A54', roughness: .95, side: THREE.DoubleSide }), LM = new LineMaterial({ vertexColors: true, linewidth: 1.15 }), brass = new THREE.MeshStandardMaterial({ color: '#D6A654', roughness: .35, metalness: .25, emissive: '#5a3c10' }), brassOn = brass.clone(); brassOn.emissive.set('#c2410c');
+const other = new THREE.Group(), bobs = new THREE.Group(); scene.add(other, bobs); let lines = null;
+const wall = (a, b, c, d) => { const q = new THREE.BufferGeometry().setFromPoints([a, b, c, a, c, d].map(p => new THREE.Vector3(...W(...p)))); q.computeVertexNormals(); other.add(new THREE.Mesh(q, navy)); };
+const { LEN: L, WID: B, SLAB: H, CEIL: K } = C; wall([.3, 0, K], [L, 0, K], [L, 0, H], [.3, 0, H]); wall([.3, B, K], [L, B, K], [L, B, H], [.3, B, H]); wall([.3, 0, H], [L, 0, H], [L, B, H], [.3, B, H]); wall([.3, 0, K], [.3, B, K], [.3, B, H], [.3, 0, H]); wall([L, 0, 2.4], [L, B, 2.4], [L, B, H], [L, 0, H]);
+const floor = new Reflector(new THREE.PlaneGeometry(L, B), { color: '#0F1013', textureWidth: 1024, textureHeight: 1024, multisample: 4, shader: { ...Reflector.ReflectorShader, fragmentShader: 'uniform vec3 color; uniform sampler2D tDiffuse; varying vec4 vUv; void main() { gl_FragColor = vec4(texture2DProj(tDiffuse, vUv).rgb * .55 + color, 1.); \n#include <colorspace_fragment>\n }' } }); floor.rotation.x = -Math.PI / 2; floor.position.set(...W(L / 2, B / 2, .004)); scene.add(floor);
+let ready = false; loadSchool(THREE, '../model/school.json').then(r => {
+  const x0 = O[0] - .02, x1 = O[0] + L + .02, z0 = -O[1] - B - .2, z1 = -O[1] + .2;
+  for (const [k, g] of Object.entries(r.groups)) { if (k === 'out' || k === 'sign') continue; for (const m of g.children) { const p = m.geometry.attributes.position.array, keep = [], blue = [];
+    for (let i = 0; i < p.length; i += 9) { const t = p.subarray(i, i + 9), xs = [t[0], t[3], t[6]], ys = [t[1], t[4], t[7]], zs = [t[2], t[5], t[8]], inn = Math.min(...xs) > x0 && Math.max(...xs) < x1 && Math.min(...zs) > z0 && Math.max(...zs) < z1; let to = keep;
+      if (inn && k !== 'floor') { if (k === 'etc' || Math.min(...ys) > 2.39 && Math.min(...xs) > O[0] + .32) continue; if (k === 'wall' && (Math.max(...xs) - Math.min(...xs) > .001 || Math.min(...xs) > O[0] + .32)) to = blue; }
+      for (const v of t) to.push(v); }
+    for (const [a, mat] of [[keep, m.material], [blue, navy]]) if (a.length) { const q = new THREE.BufferGeometry(); q.setAttribute('position', new THREE.BufferAttribute(new Float32Array(a), 3)); q.computeVertexNormals(); other.add(new THREE.Mesh(q, mat)); } } }
+  ready = true; draw(); }).catch(e => { console.error(e); $('msg').hidden = false; $('msg').textContent = '학교 모델을 못 불러왔어요. 새로고침해 주세요.'; });
+let queued = false; function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; ren.render(scene, cam); }); } } ctl.addEventListener('change', draw);
+new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); LM.resolution.set(w, h); const d = ren.getPixelRatio(); floor.getRenderTarget().setSize(w * d, h * d); cam.aspect = w / h; cam.updateProjectionMatrix(); draw(); }).observe(view);
+const VIEW = { hall: [[-3, 1.5, 1.5], [4, 1.5, 1.45]], in: [[.6, 1.35, 1.5], [6, 1.6, 1.25]], side: [[5.1, -7.4, 1.7], [5.1, 1.5, 1.7]] };
+function look(n) { const [a, b] = VIEW[n]; cam.position.set(...W(...a)); ctl.target.set(...W(...b)); cam.fov = cam.aspect < 1 && n !== 'side' ? 68 : 50; if (n === 'side' && cam.aspect < 1.3) cam.position.z = -O[1] + 7.4 * 1.3 / cam.aspect; cam.near = n === 'side' ? cam.position.z + O[1] + .01 : .05;   // 옆 모습은 남벽 면에서 잘라 봄
+  cam.updateProjectionMatrix(); ctl.update(); draw(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => look(b.dataset.view)); let flip = false; $('flip').onclick = () => { flip = !flip; $('flip').setAttribute('aria-pressed', flip); ren.domElement.style.transform = flip ? 'scaleY(-1)' : ''; };
+const ivory = new THREE.Color('#FAF0DE').convertSRGBToLinear();
+function update() {
+  D = C.build(P); let n = 0; for (const l of D.lines) n += l.P.length - 1; const p = new Float32Array(n * 6), q = new Float32Array(n * 6); let i = 0;
+  const lum = (l, v) => l.k === 'net' ? .2 : (l.k === 'tie' ? .55 : 1) * (.16 + .84 * ((H - v[2]) / (H - l.t.tip)) ** 1.6) * (l.t.big ? 1 : .5);
+  for (const l of D.lines) for (let j = 1; j < l.P.length; j++) for (const v of [l.P[j - 1], l.P[j]]) { const w = W(...v), b = lum(l, v); for (let c = 0; c < 3; c++) { p[i] = w[c]; q[i++] = ivory.toArray()[c] * b; } }
+  if (lines) { scene.remove(lines); lines.geometry.dispose(); } const g = new LineSegmentsGeometry(); g.setPositions(p); g.setColors(q); lines = new LineSegments2(g, LM); lines.frustumCulled = false; scene.add(lines);
+  bobs.children.forEach(m => m.geometry.dispose()); bobs.clear(); for (const t of [...D.big, ...D.small]) { const h = .115 * Math.cbrt(t.bob), m = new THREE.Mesh(new THREE.LatheGeometry([[0, 0], [.004, -.01], [.2, -.14], [.24, -.28], [.2, -.45], [0, -1]].map(v => new THREE.Vector2(v[0] * h, v[1] * h)), 20), t.big && t.id === sel ? brassOn : brass); m.position.set(...W(t.x, t.y, t.tip)); m.userData.t = t; bobs.add(m); }
+  const t = D.big.find(v => v.id === sel); $('tip').value = t.tip; $('v-tip').textContent = `${t.tip.toFixed(2)} m, 추 ${Math.round(t.bob * 1000)} g`; $('c').value = P.c; $('v-c').textContent = P.c.toFixed(2); $('sel').value = sel;
+  $('sum').innerHTML = [['탑', D.big.length + '개'], ['사슬', (D.total / 1000).toFixed(1) + ' km'], ['매다는 무게', Math.round(D.kg) + ' kg']].map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  const w = C.passage(D), S = C.same(D), X = C.blocks(D), M = D.big.filter(v => C.mirror(v) > 0).length, R = [[w[0] >= 1.5, `통로 폭 ${w[0].toFixed(2)} m (높이 1.9 m까지, 입구에서 ${w[1].toFixed(1)} m)`], [true, `가운데 그물 ${C.NAVE} m 위`], [!X.length, X.length ? `문 앞을 가리는 탑: ${X.map(v => v[0]).join(', ')}` : '문과 통로 앞은 비어 있음'], [!S.length, S.length ? `높이가 같은 탑: ${S.join(', ')}. 서로 다르게 해 주세요.` : '탑 끝 높이가 모두 다름'], [true, `홀에서 보면 탑 ${D.big.length}개 중 ${M}개의 끝이 바닥에 비침`]], bad = R.filter(v => !v[0]).length;
+  $('chks').textContent = bad ? `✕ ${bad}개` : '✓ 통과'; $('chks').style.color = bad ? 'var(--bad)' : ''; $('chk').innerHTML = R.map(([k, s]) => `<li class="${k ? '' : 'x'}">${k ? '✓' : '✕'} ${s}</li>`).join(''); draw();
+}
+let wait = false; const soon = () => { if (!wait) { wait = true; requestAnimationFrame(() => { wait = false; update(); }); } }, setTip = z => { P[sel[0]][sel.slice(1) - 1][1] = Math.round(Math.min(2.2, Math.max(.3, z)) * 100) / 100; soon(); };
+for (const [s, n] of [['N', '북쪽'], ['S', '남쪽']]) C.TOWERS[s].forEach((v, i) => $('sel').add(new Option(`${n} ${i + 1}번, 입구에서 ${v[0].toFixed(2)} m`, s + (i + 1))));
+$('sel').onchange = e => { sel = e.target.value; update(); }; $('tip').oninput = e => setTip(+e.target.value); $('c').oninput = e => { P.c = +e.target.value; soon(); }; $('reset').onclick = () => { P = start(); update(); };
+const el = ren.domElement, ray = new THREE.Raycaster(), hit = new THREE.Vector3(); let drag = null; const aim = e => { const r = el.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); };
+const near = e => { if (flip) return null; const r = el.getBoundingClientRect(), v = new THREE.Vector3(); let b = null; for (const m of bobs.children) { if (!m.userData.t.big) continue; v.copy(m.position).project(cam); const d = Math.hypot((v.x + 1) / 2 * r.width + r.left - e.clientX, (1 - v.y) / 2 * r.height + r.top - e.clientY); if (v.z < 1 && d < (e.pointerType === 'touch' ? 26 : 15) && (!b || d < b.d)) b = { d, m }; } return b?.m; };
+el.addEventListener('pointerdown', e => { const m = near(e); if (!m || e.button) return; e.stopImmediatePropagation(); sel = m.userData.t.id; const n = cam.getWorldDirection(new THREE.Vector3()).negate(); n.y = 0; if (n.lengthSq() < .01) return; drag = new THREE.Plane().setFromNormalAndCoplanarPoint(n.normalize(), m.position); el.setPointerCapture(e.pointerId); update(); }, true);
+el.addEventListener('pointermove', e => { if (!drag) { el.style.cursor = near(e) ? 'ns-resize' : ''; return; } e.stopImmediatePropagation(); aim(e); if (ray.ray.intersectPlane(drag, hit)) setTip(hit.y); }, true); for (const k of ['pointerup', 'pointercancel']) el.addEventListener(k, () => { drag = null; }, true);
+const save = (n, d) => { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([d])); a.download = n; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+$('csv').onclick = () => save('매달린건물_사슬길이.csv', '\ufeff탑,입구에서 m,남벽에서 m,천장 반지름 m,끝 높이 m,줄 수,한 줄 길이 mm,추 g\n' + [...D.big, ...D.small].map(t => [t.id, t.x.toFixed(3), t.y.toFixed(3), t.R.toFixed(3), t.tip.toFixed(2), t.n, Math.round(D.len(D.lines.find(l => l.t === t && l.k === 'chain').P) * 1000), Math.round(t.bob * 1000)].join()).join('\n'));
+$('dxf').onclick = () => { const dot = (x, y, r) => ({ ring: Array.from({ length: 12 }, (_, i) => [x * 1000 + r * Math.cos(i * Math.PI / 6), y * 1000 + r * Math.sin(i * Math.PI / 6)]), id: '', a: 0, x0: 0, y0: 0, px: 0, py: 0 }), E = D.lines.flatMap(l => l.k === 'chain' ? [l.P.at(-1)] : l.k === 'net' ? [l.P[0], l.P.at(-1)].filter(p => p[2] > H - .001) : []); save('매달린건물_천장고정점.dxf', dxf([{ ...dot(0, 0, 0), ring: [[0, 0], [L * 1000, 0], [L * 1000, B * 1000], [0, B * 1000]] }, ...E.map(p => dot(p[0], p[1], 2))])); };
+update(); look('hall'); window.gaudi = { cam, ctl, look, draw, W, get D() { return D; }, get ready() { return ready; } };
+</script>
+</body>
+</html>
