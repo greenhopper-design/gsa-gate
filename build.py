@@ -25,7 +25,7 @@ page('gate-kit/index.html',
      (kit, "$('files').innerHTML = DL([['출력판·부품 STL (zip)', `kit-${dir}-stl.zip`], ['부품표: 조립 순서와 짝 (CSV)', `kit-${dir}-parts.csv`], ...REAL_DL]);"),
      (cpn, "$('files').innerHTML = DL([['홈 여유 0.10 mm', 'coupon-010.stl'], ['홈 여유 0.15 mm', 'coupon-015.stl'], ['홈 여유 0.25 mm', 'coupon-025.stl'], ...REAL_DL]);"),
      ('이 페이지에서는 내려받기가 막혀 있어서, 아래 폴더의 파일을 Bambu Studio로 바로 여세요.', '내려받아 Bambu Studio에서 여세요.'),
-     ('<a href="../index.html">5층 게이트 페이지</a>', '<a href="../index.html">5층 게이트 페이지</a> <a href="../../" target="_top">발표 자료</a>'))
+     ('<a href="../index.html">5층 게이트 페이지</a>', '<a href="../index.html">5층 게이트 페이지</a> <a href="../../pieces/">조각표</a> <a href="../../" target="_top">발표 자료</a>'))
 
 for n in ('1-8', '1-10', '1-12'):
     (K / n).mkdir(); shutil.copy(SRC / f'gate-kit/{n}/kit.json', K / n)
