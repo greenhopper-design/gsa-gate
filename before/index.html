@@ -1,0 +1,314 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>개원 게이트 — 스스로 서는 짜임</title>
+<meta name="description" content="건축전문대학원 5층 복도에 세우는 반턱 짜임 합판 게이트. 발표 자료와 3D 모델, P1S 조립 키트.">
+<meta property="og:title" content="개원 게이트 — 스스로 서는 짜임">
+<meta property="og:description" content="반턱 짜임 합판 게이트의 발표 자료와 3D 모델">
+<meta property="og:image" content="https://greenhopper-design.github.io/gsa-gate/before/img/gpt_slot.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'><path d='M2 15V7a6 6 0 0 1 12 0v8h-3V7a3 3 0 0 0-6 0v8z' fill='%234c8f6f'/></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#23262a;--mute:#565d66;--line:#d5d9de;--soft:#eef0f2;--g:#3c7a5d;--p:#2f3b45;--b:#3b69b8;--r:#c8524a;--l:#8a5fb5;--pad:clamp(20px,5vw,96px)}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:#fff;color:var(--ink);font:max(16px,min(1.5vw,2.6vh,28px))/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere}
+section{min-height:100svh;padding:clamp(56px,7vh,96px) var(--pad);display:flex;flex-direction:column;justify-content:center;gap:clamp(18px,3.4vh,44px)}
+section:nth-of-type(even){background:#f8f9fa}
+h1,h2,h3,p,ul,ol{margin:0}
+h1{font-size:clamp(38px,5.2vw,92px);line-height:1.14;letter-spacing:-.02em;text-wrap:balance}
+h2{font-size:clamp(27px,3vw,54px);line-height:1.22;letter-spacing:-.015em;text-wrap:balance}
+h3{font-size:1.15em;line-height:1.35}
+img{display:block;width:100%;object-fit:cover;background:var(--soft);border-radius:6px}
+a{color:var(--b);text-underline-offset:.2em}
+.mute{color:var(--mute)} .small{font-size:.8em;color:var(--mute)}
+.two{display:grid;grid-template-columns:1.45fr 1fr;gap:clamp(24px,4vw,72px);align-items:center}
+.stack{display:grid;gap:1.1em;align-content:center}
+.btn{font-family:inherit;font-weight:600;font-size:.9em;line-height:1.2;min-height:48px;padding:.7em 1.3em;border:0;border-radius:6px;background:var(--ink);color:#fff;cursor:pointer;justify-self:start;text-decoration:none;display:inline-flex;align-items:center}
+.btn:hover{background:#3d434a} .btn:active{transform:translateY(1px)}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--ink)} .btn.line:hover{background:var(--soft)}
+:focus-visible{outline:3px solid #e8502a;outline-offset:3px}
+.row{display:flex;flex-wrap:wrap;gap:12px}
+#cover{padding:0;background:var(--ink);color:#fff;display:grid;grid-template-columns:1fr 1fr;gap:0}
+#cover .txt{padding:var(--pad);display:grid;gap:1.4em;align-content:center} #cover .mute{color:#c9ced4}
+#cover img{height:100%;min-height:42svh;border-radius:0}
+#cover .btn{background:#fff;color:var(--ink)} #cover .btn:hover{background:#dfe3e7}
+dl{margin:0;display:grid;gap:1em} dt{font-weight:700} dd{margin:.1em 0 0;color:var(--mute)}
+.fam{list-style:none;padding:0;display:grid;gap:.8em} .fam li{display:grid;grid-template-columns:1.1em 1fr;gap:.7em}
+.fam i{width:1.1em;height:1.1em;border-radius:3px;margin-top:.25em} .fam span{display:block;color:var(--mute);font-size:.85em}
+.four{display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(12px,1.6vw,28px)} .four img{aspect-ratio:1/1.02}
+.four figure{margin:0} figcaption{margin-top:.6em;font-weight:600}
+.nums b{display:block;font-size:clamp(30px,3.6vw,66px);line-height:1.15;color:var(--g);white-space:nowrap} .nums div{border-top:2px solid var(--ink);padding-top:.8em}
+.scroll{overflow-x:auto} table{border-collapse:collapse;width:100%;font-variant-numeric:tabular-nums}
+th,td{overflow-wrap:normal;text-align:left;padding:.62em .8em;border-bottom:1px solid var(--line);vertical-align:top} thead th{border-bottom:2px solid var(--ink);white-space:nowrap}
+td.n,th.n{text-align:right;white-space:nowrap} tr.sum td{font-weight:700;border-bottom:0}
+.big{font-size:clamp(44px,5.6vw,100px);font-weight:700;color:var(--g);line-height:1.05;letter-spacing:-.02em;white-space:nowrap}
+.bars{display:grid;gap:1.5em} .bars h3{margin-bottom:.35em}
+.bar{display:grid;grid-template-columns:6.6em 1fr;gap:.8em;align-items:center;font-size:.85em;margin-top:.3em}
+.bar span:last-child{display:flex;align-items:center;gap:.6em;font-weight:600;white-space:nowrap} .bar i{height:1.35em;border-radius:0 4px 4px 0;background:var(--g);width:calc((100% - 5em)*var(--v)/362)} .bar.paid i{background:var(--p)}
+.steps{padding:0;list-style:none;counter-reset:s;display:grid;gap:1.1em} .steps li{counter-increment:s;display:grid;grid-template-columns:2em 1fr;align-items:baseline;font-size:1.15em} .steps li::before{content:counter(s);font-weight:700;color:var(--g);font-size:1.3em}
+nav{position:fixed;right:14px;bottom:14px;display:flex;align-items:center;gap:2px;background:#fff;border:1px solid var(--line);border-radius:6px;font-size:14px;z-index:2}
+nav button{font:inherit;width:44px;height:44px;border:0;background:none;cursor:pointer;border-radius:6px;color:var(--ink)} nav button:hover{background:var(--soft)} nav output{min-width:4em;text-align:center;font-variant-numeric:tabular-nums}
+dialog{width:100vw;height:100dvh;max-width:none;max-height:none;margin:0;padding:0;border:0;background:#fff} dialog[open]{display:grid;grid-template-rows:auto 1fr}
+.dbar{display:flex;align-items:center;gap:16px;padding:6px 14px;background:var(--ink);color:#fff;font-size:15px} .dbar b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap} .dbar a{color:#fff;white-space:nowrap} .dbar button{font-family:inherit;font-weight:600;font-size:15px;min-height:44px;padding:0 18px;border:0;border-radius:6px;background:#fff;color:var(--ink);cursor:pointer}
+iframe{width:100%;height:100%;border:0}
+@media(min-width:900px) and (min-height:600px){html{scroll-snap-type:y proximity} section{scroll-snap-align:start} .shot{max-height:68svh}}
+@media(max-width:899px){td:first-child{white-space:nowrap} td:not(.n):not(:first-child){min-width:9em} .two,#cover{grid-template-columns:1fr} .four{grid-template-columns:1fr 1fr} section{min-height:0;padding-block:56px} #cover{min-height:100svh}}
+@media(prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+@media print{nav,.btn{display:none}section{break-after:page}}
+</style>
+</head>
+<body>
+<p style="position:fixed;left:14px;bottom:14px;z-index:3;margin:0;background:#23262a;color:#fff;border-radius:6px;padding:8px 14px;font-size:14px">이전 작업. 비용은 새 발표가 맞아요. <a href="../" style="color:#fff">새 발표로</a></p>
+<main>
+<section id="cover">
+  <div class="txt">
+    <h1>개원 게이트<br>스스로 서는 짜임</h1>
+    <p class="mute">AI도시건축디자인 · 건축전문대학원 5층 복도<br>2026. 12</p>
+    <div class="row"><button class="btn" data-open="model/" data-t="5층 3D">5층을 3D로 둘러보기</button></div>
+  </div>
+  <img style="max-height:100svh" src="img/cover.jpg" alt="복도에 세운 게이트 상상 그림">
+</section>
+
+<section>
+  <h2>학교에 직접 만들어 세우는 게이트</h2>
+  <div class="two">
+    <img class="shot" src="img/plan.jpg" alt="5층을 위에서 본 3D 평면. 복도 안쪽에 게이트 자리가 표시되어 있다">
+    <dl>
+      <div><dt>과제</dt><dd>학교 안에 패브리케이션으로 하나 세우기</dd></div>
+      <div><dt>자리</dt><dd>5층 복도 안쪽, 문이 없는 구간</dd></div>
+      <div><dt>크기</dt><dd>복도 폭 3 m, 천장 2.5 m, 길이 2.4 m</dd></div>
+    </dl>
+  </div>
+</section>
+
+<section>
+  <h2>참고한 두 작업</h2>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+    <div class="stack"><h3><a href="https://www.frontiersin.org/journals/built-environment/articles/10.3389/fbuil.2026.1837367/full" target="_blank" rel="noopener">합판 다이아그리드</a> (Frontiers, 2026)</h3>
+      <p>평판을 반턱 홈으로 엇갈려 끼우고, 교차각과 홈 폭, 가공 경사로 조립할 수 있는지 점검한다.</p><p><b>가져온 것:</b> 판 짜임과 점검 규칙</p></div>
+    <div class="stack"><h3><a href="https://www.dezeen.com/2019/10/16/steampunk-pavilion-fologram-tallinn-architecture-biennial/" target="_blank" rel="noopener">Steampunk 파빌리온</a> (Tallinn, 2019)</h3>
+      <p>휜 목재 판이 서로 얽혀 스스로 선다. AR 안내를 보며 조립했다.</p><p><b>가져온 것:</b> 조각이 따로 놀지 않고 모두 물리는 방식</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>벽에서 천장으로 이어지는 곡면</h2>
+  <div class="two">
+    <img class="shot" src="img/corridor.jpg" alt="복도에서 정면으로 본 게이트">
+    <div class="stack">
+      <p>바깥은 벽과 천장에 붙이고 안쪽은 크게 휜다.</p>
+      <p>조절점 25개를 끌면 형태와 격자가 함께 바뀐다.</p>
+      <p>모서리도 벽과 같은 두께라 한 부품만 두꺼워지지 않는다.</p>
+      <button class="btn" data-open="model/" data-t="5층 3D">형태 직접 바꿔 보기</button>
+      <p class="small">그림은 짜임을 다섯 계열로 바꾸기 전의 격자</p>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>다섯 계열이 서로 맞물리는 짜임</h2>
+  <div class="two">
+    <img class="shot" src="img/st4.jpg" alt="완성된 1:8 키트. 계열마다 색이 다르다">
+    <div class="stack">
+      <ul class="fam">
+        <li><i style="background:#4c8f6f"></i><div><b>아치 리브</b><span>두 칸마다 선 아치</span></div></li>
+        <li><i style="background:var(--p)"></i><div><b>용마루 띠</b><span>천장 한가운데에서 리브 꼭대기를 묶음</span></div></li>
+        <li><i style="background:var(--b)"></i><div><b>대각 판 B</b><span>비스듬한 첫 번째 겹</span></div></li>
+        <li><i style="background:var(--r)"></i><div><b>대각 판 R</b><span>B와 엇갈리는 두 번째 겹</span></div></li>
+        <li><i style="background:var(--l)"></i><div><b>길이 띠 L</b><span>복도 방향. 가장 낮은 띠가 리브 발을 묶음</span></div></li>
+      </ul>
+      <button class="btn" data-open="model/gate-kit/" data-t="조립 키트 3D">키트를 3D로 돌려 보기</button>
+    </div>
+  </div>
+</section>
+
+<section>
+  <h2>한 방향으로 밀어 넣는 순서</h2>
+  <div class="four">
+    <figure><img src="img/st1.jpg" alt="아치 리브와 용마루 띠만 선 모습"><figcaption>1. 리브와 용마루 띠</figcaption></figure>
+    <figure><img src="img/st2.jpg" alt="남쪽 판이 끼워진 모습"><figcaption>2. 남쪽 판 B, R, L</figcaption></figure>
+    <figure><img src="img/st3.jpg" alt="북쪽 판까지 끼워진 모습"><figcaption>3. 북쪽 판 B, R, L</figcaption></figure>
+    <figure><img src="img/st4.jpg" alt="나비장 키까지 끼운 완성 모습"><figcaption>4. 나비장 키</figcaption></figure>
+  </div>
+  <p class="mute">구역마다 끼우는 방향을 하나로 정하고 판을 그 방향에 맞춰 기울였다. 홈이 몇 개든 한 번에 들어간다.</p>
+  <button class="btn" style="align-self:start" data-open="model/gate-kit/" data-t="조립 키트 3D">조립 순서 재생하기</button>
+</section>
+
+<section>
+  <h2>조각이 따로 놀지 않는지 점검</h2>
+  <div class="four nums">
+    <div><b>한 덩어리</b>나비장 키를 다 빼도</div>
+    <div><b>0곳</b>맞물림 하나가 빠지면 갈라지는 곳</div>
+    <div><b>3곳</b>부품 하나가 물린 가장 적은 수</div>
+    <div><b>0건</b>끼우는 동안 부딪힘</div>
+  </div>
+  <p class="mute">1:8, 1:10, 1:12 모형과 실물 합판에서 모두 같은 결과다. 형상만 본 점검이라 무게와 하중은 아직 계산하지 않았다.</p>
+</section>
+
+<section>
+  <h2>모든 부품이 P1S 한 판에 들어가는 모형 키트</h2>
+  <div class="two">
+    <div class="stack">
+      <div class="scroll"><table>
+        <thead><tr><th>축척</th><th class="n">부품 / 키</th><th class="n">맞물림</th><th class="n">출력판</th><th class="n">PLA</th><th class="n">출력 시간</th></tr></thead>
+        <tbody><tr><td>1:8</td><td class="n">148 / 81</td><td class="n">604</td><td class="n">26</td><td class="n">2.4 kg</td><td class="n">114시간</td></tr>
+        <tr><td>1:10</td><td class="n">107 / 50</td><td class="n">441</td><td class="n">16</td><td class="n">1.3 kg</td><td class="n">62시간</td></tr>
+        <tr><td>1:12</td><td class="n">83 / 35</td><td class="n">308</td><td class="n">11</td><td class="n">0.8 kg</td><td class="n">37시간</td></tr></tbody></table></div>
+      <p>시험 조립편을 먼저 뽑는다. 홈 여유 0.10, 0.15, 0.25 mm 가운데 손으로 꽉 끼는 값으로 전체를 다시 만든다.</p>
+      <div class="row"><button class="btn" data-open="model/gate-kit/#files" data-t="조립 키트 파일">STL 내려받기</button><button class="btn line" data-open="model/gate-kit/#plates" data-t="출력판 배치">출력판 배치 보기</button></div>
+    </div>
+    <img class="shot" src="img/coupon.jpg" alt="부품 다섯 개가 맞물린 시험 조립편">
+  </div>
+</section>
+
+<section>
+  <h2>조각 148개를 모두 펼치면</h2>
+  <img src="img/pieces.svg" alt="1:8 모형의 조각 148개를 계열별 색으로 펼쳐 늘어놓은 그림" style="background:none;border-radius:0;max-height:62svh;object-fit:contain;object-position:left">
+  <div class="row" style="align-items:center"><button class="btn" data-open="pieces/" data-t="조각표">조각 하나씩 보기</button><a class="btn line" href="pieces/pdf/pieces-1-8.pdf" download>인쇄용 PDF</a><p class="small">아치 리브 45, 용마루 띠 2, 대각 판 B 38과 R 39, 길이 띠 24 (1:8 모형)</p></div>
+</section>
+
+<section>
+  <h2>조각 하나를 만드는 법</h2>
+  <img src="img/piece.svg" alt="조각 SB05-1의 펼친 모양. 홈 열 개마다 끼울 짝의 번호가 적혀 있다" style="background:none;max-height:25svh;object-fit:contain;object-position:left">
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));align-items:start">
+    <div class="stack"><h3>모형: P1S로 뽑기</h3><p>눕힌 그대로, 서포트 없이 뽑는다. 판에서 떼면서 번호를 적고, 홈 옆에 적힌 짝을 찾아 끼운다.</p><button class="btn" data-open="pieces/#1-8" data-t="조각표: 모형 1:8">홈 치수 보기</button></div>
+    <div class="stack"><h3>실물: 합판을 CNC로 자르기</h3><img src="img/slot45.svg" alt="45도로 기운 홈의 단면 비교. 5축은 비스듬히 깎아 면이 닿고, 3축은 수직으로 넓게 깎아 모서리만 닿는다" style="background:none;object-fit:contain;object-position:left;max-height:17svh"><p>홈 1306개 중 736개가 45° 기울었다. 어떤 기계로 자르느냐가 단단함을 정한다.</p><button class="btn" data-open="pieces/#18T" data-t="조각표: 합판 18 mm">재단 도면 보기</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>18 mm 자작합판과 CNC로 세우면</h2>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr))">
+    <div class="stack"><p class="big">362만 원</p><p>부품 126개, 맞물림 653곳, 무게 약 525 kg</p>
+      <button class="btn" data-open="model/gate-kit/#price" data-t="예산 견적">단가 바꿔 계산하기</button></div>
+    <div class="scroll"><table><tbody>
+      <tr><td>자작합판 18T 26장</td><td class="n">194만</td></tr><tr><td>CNC 가공 18시간</td><td class="n">72만</td></tr><tr><td>조립 37시간</td><td class="n">38만</td></tr>
+      <tr><td>운반, 마감, 소모품</td><td class="n">25만</td></tr><tr><td>예비비 10%</td><td class="n">33만</td></tr><tr class="sum"><td>합계</td><td class="n">362만</td></tr></tbody></table></div>
+  </div>
+  <p class="small">업체 견적 전 어림. 합판 74,500원/장, CNC 4만 원/시간, 2026 최저임금. 합판을 60% 효율로 배치한다고 가정했고, 지금 자동 배치(34장) 그대로면 약 437만 원이다. 3축 CNC로 수직 재단할 때 값이고, 5축은 따로 견적을 받아야 한다.</p>
+</section>
+
+<section>
+  <h2>다른 제작 방법</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>방법</th><th>짜임</th><th>비용 어림</th><th>특징</th></tr></thead>
+    <tbody>
+      <tr><td>18 mm 합판 + CNC (지금 안)</td><td>그대로</td><td>362만 원</td><td>튼튼하지만 525 kg</td></tr>
+      <tr><td>9 mm 합판 + CNC</td><td>그대로</td><td>290만 원</td><td>275 kg, 덜 튼튼함</td></tr>
+      <tr><td><a href="https://research.chalmers.se/en/publication/554067" target="_blank" rel="noopener">골판지 띠</a> (Chalmers, 2026)</td><td>끝을 접어 스테이플로 고정</td><td>재료 약 23만 원</td><td>아주 가벼움, 방염 확인 필요</td></tr>
+      <tr><td>로봇 열선 EPS 블록</td><td>블록 쌓기</td><td>계산 전</td><td>학교 로봇팔을 쓸 수 있음, 형태를 새로 짜야 함</td></tr>
+      <tr><td><a href="https://www.icd.uni-stuttgart.de/projects/icditke-research-pavilion-2010/" target="_blank" rel="noopener">얇은 합판 띠 휘기</a> (ICD/ITKE, 2010)</td><td>휜 띠를 이어 붙임</td><td>계산 전</td><td>가벼움, 휨 계산 필요</td></tr>
+    </tbody></table></div>
+  <p class="small">합판 두 안은 인건비를 넣어 계산했다. 골판지는 사례의 물량을 대입한 어림이다.</p>
+</section>
+
+<section>
+  <h2>모형은 P1S, 실물은 골판지</h2>
+  <div class="two" style="grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));align-items:start">
+    <div class="bars"><p><b>모형 1:8</b> <span class="mute">(38 × 37 × 32 cm)</span></p><div><h3>P1S 출력</h3><div class="bar"><span>직접 만들기</span><span><i style="width:calc((100% - 5.5em)*7.6/20.3)"></i>7.6만</span></div><div class="bar paid"><span>인건비 포함</span><span><i style="width:calc((100% - 5.5em)*18.6/20.3)"></i>18.6만</span></div></div><div><h3>골판지 손재단</h3><div class="bar"><span>직접 만들기</span><span><i style="width:calc((100% - 5.5em)*1.7/20.3)"></i>1.7만</span></div><div class="bar paid"><span>인건비 포함</span><span><i style="width:calc((100% - 5.5em)*20.3/20.3)"></i>20.3만</span></div></div>
+      <p class="mute">인건비까지 넣으면 비슷하다. P1S는 114시간을 기계가 돌고, 골판지는 홈 1208개를 손으로 자른다.</p></div>
+    <div class="bars"><p><b>실물</b> <span class="mute">(3 × 3 × 2.55 m)</span></p><div><h3>P1S 출력</h3><div class="bar"><span>직접 만들기</span><span><i style="width:calc((100% - 5.5em)*646/1043)"></i>646만</span></div><div class="bar paid"><span>인건비 포함</span><span><i style="width:calc((100% - 5.5em)*1043/1043)"></i>1043만</span></div></div><div><h3>골판지 띠</h3><div class="bar"><span>직접 만들기</span><span><i style="width:calc((100% - 5.5em)*23/1043)"></i>23만</span></div><div class="bar paid"><span>인건비 포함</span><span><i style="width:calc((100% - 5.5em)*304/1043)"></i>304만</span></div></div>
+      <p class="mute">P1S 한 대로 쉬지 않고 약 400일, 1900판이 걸린다. 무게도 약 190 kg이다. 골판지는 약 14 kg이다.</p></div>
+  </div>
+  <p class="small">예비비 10% 포함, 프린터 값 제외. PLA 28,000원/kg, 시간당 22 g, 2026 최저임금. 골판지는 4절 10매 5,200원을 면적으로 환산했다. 실물 P1S는 9 mm 판을 속 20%로 뽑는 어림이고, 실물 골판지는 Chalmers 파빌리온의 물량과 품을 대입했으며 방염은 넣지 않았다.</p>
+</section>
+
+<section>
+  <h2>점을 끌면 조각까지 바뀌는 편집기</h2>
+  <div class="two">
+    <img class="shot" src="img/editor.jpg" alt="학교 복도 안에서 게이트의 주황 점을 끌어 고치는 편집기 화면">
+    <div class="stack"><p>주황 점 25개를 끌어 모양을 고친다.</p><p>조각, 홈, 출력판, 재료비가 함께 바뀐다.</p><p>참고 사진 네 장에 맞춘 조립 방식을 고를 수 있다.</p>
+      <button class="btn" data-open="assembly/" data-t="게이트 조립 편집기">편집기 열기</button></div>
+  </div>
+</section>
+
+<section>
+  <h2>당긴 천: 막대 뼈대에 별 모양 천을 당겨 걸기</h2>
+  <div class="two">
+    <img class="shot" src="img/gpt_cloth.jpg" alt="당긴 천 방식 게이트를 복도에 세운 상상 그림">
+    <div class="stack"><img class="shot" src="img/m_cloth.jpg" alt="당긴 천 방식 3D 모델"><p>이음새 94개를 P1S로 뽑고, 막대 237개로 잇는다. 별 천 32장을 이웃 이음새에 당겨 건다.</p><p><b>모형 1:8 재료비 약 2.7만 원, 천값 제외</b></p>
+      <button class="btn" data-open="assembly/?way=cloth" data-t="당긴 천 편집기">직접 고쳐 보기</button><p class="small">큰 그림은 GPT로 만들어 조각 모양이 조금 다르다. 작은 그림이 계산한 모델이다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>어긋난 판: 길쭉한 판을 엇갈리게 끼워 비늘처럼</h2>
+  <div class="two">
+    <img class="shot" src="img/gpt_stagger.jpg" alt="어긋난 판 방식 게이트를 복도에 세운 상상 그림">
+    <div class="stack"><img class="shot" src="img/m_stagger.jpg" alt="어긋난 판 방식 3D 모델"><p>판 172개가 308곳에서 물린다. 한 판의 두 홈이 나란해서 한 번에 밀어 넣는다.</p><p><b>모형 1:8 출력 13판, 재료비 약 2.4만 원</b></p>
+      <button class="btn" data-open="assembly/?way=stagger" data-t="어긋난 판 편집기">직접 고쳐 보기</button><p class="small">큰 그림은 GPT로 만들어 조각 모양이 조금 다르다. 작은 그림이 계산한 모델이다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>홈 판 쌓기: 똑같은 네모 판 하나로 세 방향 끼우기</h2>
+  <div class="two">
+    <img class="shot" src="img/gpt_slot.jpg" alt="홈 판 쌓기 방식 게이트를 복도에 세운 상상 그림">
+    <div class="stack"><img class="shot" src="img/m_slot.jpg" alt="홈 판 쌓기 방식 3D 모델"><p>판 427개가 모두 같은 모양이다. 번호를 맞출 필요 없이 아무 판이나 끼운다.</p><p><b>모형 1:8 출력 11판, 재료비 약 2.3만 원</b></p>
+      <button class="btn" data-open="assembly/?way=slot" data-t="홈 판 쌓기 편집기">직접 고쳐 보기</button><p class="small">큰 그림은 GPT로 만들어 조각 모양이 조금 다르다. 작은 그림이 계산한 모델이다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>곡선 조각: 똑같은 물결 조각 하나로 세 방향 끼우기</h2>
+  <div class="two">
+    <img class="shot" src="img/gpt_curl.jpg" alt="곡선 조각 방식 게이트를 복도에 세운 상상 그림">
+    <div class="stack"><img class="shot" src="img/m_curl.jpg" alt="곡선 조각 방식 3D 모델"><p>조각 381개가 모두 같은 모양이다. 홈 자리는 네모 판과 같고 외곽만 다르다.</p><p><b>모형 1:8 출력 16판, 재료비 약 1.6만 원</b></p>
+      <button class="btn" data-open="assembly/?way=curl" data-t="곡선 조각 편집기">직접 고쳐 보기</button><p class="small">큰 그림은 GPT로 만들어 조각 모양이 조금 다르다. 작은 그림이 계산한 모델이다.</p></div>
+  </div>
+</section>
+
+<section>
+  <h2>한 종류만 뽑으면 되는 홈 판이 가장 쉬움</h2>
+  <div class="scroll"><table>
+    <thead><tr><th>방식</th><th>조각</th><th>종류</th><th>모형 1:8 출력</th><th>모형 재료비</th><th>실물 재료</th><th>실물 재료비</th></tr></thead>
+    <tbody>
+      <tr><td>당긴 천</td><td>331개</td><td>모두 다름</td><td>2판, 7시간</td><td>2.7만 + 천</td><td>이음새 15판 + 막대</td><td>39만 + 천</td></tr>
+      <tr><td>어긋난 판</td><td>172개</td><td>모두 다름</td><td>13판, 41시간</td><td>2.4만</td><td>9 mm 합판 13장</td><td>61만</td></tr>
+      <tr><td><b>홈 판 쌓기</b></td><td>427개</td><td><b>1가지</b></td><td>11판, 39시간</td><td>2.3만</td><td>9 mm 합판 13장</td><td>61만</td></tr>
+      <tr><td>곡선 조각</td><td>381개</td><td>1가지</td><td>16판, 29시간</td><td>1.6만</td><td>9 mm 합판 15장</td><td>71만</td></tr>
+      <tr><td>직각 와플</td><td>101개</td><td>모두 다름</td><td>53판, 65시간</td><td>3.4만</td><td>9 mm 합판 21장</td><td>99만</td></tr>
+    </tbody></table></div>
+  <p class="small">재료비만 계산했다. 자르는 값, 인건비, 예비비는 뺐다. 9 mm 자작합판 한 장 4만 7천 원, PLA 28,000원/kg. 끼워지는지는 계산으로 확인했고 하중은 계산하지 않았다.</p>
+</section>
+
+<section>
+  <h2>다음 할 일</h2>
+  <div class="two">
+    <ol class="steps"><li>조립 방식 하나 고르기</li><li>시험편을 뽑아 홈 여유 정하기</li><li>1:8 모형 전체를 출력하고 조립</li><li>실물이면 구조 검토와 업체 견적 받기</li></ol>
+    <div class="stack"><button class="btn" data-open="assembly/" data-t="게이트 조립 편집기">조립 편집기</button><button class="btn" data-open="model/" data-t="5층 3D">5층 3D</button><button class="btn" data-open="model/gate-kit/" data-t="조립 키트 3D">조립 키트 3D</button><button class="btn line" data-open="model/fan-editor.html" data-t="부채꼴 캐노피 편집기">부채꼴 캐노피 편집기</button></div>
+  </div>
+</section>
+</main>
+
+<nav aria-label="쪽 이동"><button id="prev" aria-label="이전 쪽">↑</button><output id="pos"></output><button id="next" aria-label="다음 쪽">↓</button></nav>
+<dialog id="dlg" aria-labelledby="dt"><div class="dbar"><b id="dt"></b><a id="dnew" target="_blank" rel="noopener">새 창</a><button id="dx">발표로 돌아가기</button></div></dialog>
+
+<script>
+const $ = id => document.getElementById(id), S = [...document.querySelectorAll('section')], dlg = $('dlg');
+const cur = () => S.reduce((b, s, i) => Math.abs(s.getBoundingClientRect().top) < Math.abs(S[b].getBoundingClientRect().top) ? i : b, 0);
+let target = 0, busy;
+const show = () => { if (!busy) target = cur(); $('pos').textContent = `${target + 1} / ${S.length}`; };
+function go(i) { target = Math.max(0, Math.min(S.length - 1, i)); clearTimeout(busy); busy = setTimeout(() => { busy = 0; show(); }, 900); S[target].scrollIntoView(); show(); }
+$('prev').onclick = () => go(target - 1); $('next').onclick = () => go(target + 1);
+addEventListener('scroll', show, { passive: true }); show();
+addEventListener('keydown', e => {
+  if (dlg.open || e.ctrlKey || e.metaKey || e.altKey) return;
+  const d = { ArrowRight: 1, ArrowDown: 1, PageDown: 1, ArrowLeft: -1, ArrowUp: -1, PageUp: -1 }[e.key] || (e.key === ' ' && !e.target.closest('button,a') ? (e.shiftKey ? -1 : 1) : 0);
+  if (d) { e.preventDefault(); go(target + d); } else if (e.key === 'Home') { e.preventDefault(); go(0); } else if (e.key === 'End') { e.preventDefault(); go(S.length - 1); }
+});
+const shut = () => { dlg.close(); dlg.querySelector('iframe')?.remove(); };   // 3D를 완전히 내려 그래픽 부담을 없앰
+document.querySelectorAll('[data-open]').forEach(b => b.onclick = () => {
+  const f = document.createElement('iframe'); f.id = 'df'; f.title = $('dt').textContent = b.dataset.t; f.src = $('dnew').href = b.dataset.open;
+  f.onload = () => f.contentWindow.addEventListener('keydown', e => { if (e.key === 'Escape') shut(); });
+  dlg.append(f); dlg.showModal();
+});
+$('dx').onclick = shut;
+dlg.addEventListener('cancel', shut);
+</script>
+</body>
+</html>

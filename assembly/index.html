@@ -199,7 +199,7 @@ function update(fast) {
   numbers(); sheets(); document.querySelectorAll('#dl button').forEach(b => b.disabled = false); try { localStorage.setItem('gate-editor-1to1', JSON.stringify(S)); } catch { /* 저장 공간이 막혀 있어도 편집은 됨 */ }
 }
 function panel() {
-  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}</button>`).join('') + '<button data-go="../gaudi/index.html">매달린 건물</button>'; $('wd').textContent = WAY[S.way].d;
+  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}</button>`).join('') + '<button data-go="../gaudi/index.html">매달린 건물</button><button data-go="../before/model/index.html">이전 격자 게이트</button>'; $('wd').textContent = WAY[S.way].d;
   const P = S.par[S.way][S.size]; $('sl').innerHTML = WAY[S.way].s.map(([k, n, u, a, b]) => { const r = S.size === 'r' && b || a; return `<label class="sl"><span>${n}</span><b id="v-${k}">${P[k]}${u && ' ' + u}</b><input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${P[k]}"></label>`; }).join('');
   $('how').innerHTML = WAY[S.way].how.map(t => `<li>${t}</li>`).join(''); const f = S.way === 'cloth' ? ['stl', 'cloth', 'csv'] : S.size === 'r' ? ['dxf'] : ['stl', 'dxf']; $('dl').innerHTML = f.map(k => `<button data-d="${k}">${DL[k][0]}</button>`).join('');
 }

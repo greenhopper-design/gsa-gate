@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>게이트 조립 편집기</title>
+<meta name="description" content="점을 끌어 게이트 모양을 고치면 조각, 홈, 출력판이 함께 바뀌는 편집기. 조립 방식 다섯 가지.">
+<link rel="icon" href="data:,">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--ink:#23262a;--mute:#565d66;--line:#d5d9de;--soft:#eef0f2;--b:#3b69b8;--bad:#b3261e;--pad:clamp(16px,2vw,28px)}
+*{box-sizing:border-box}
+body{margin:0;background:#fff;color:var(--ink);font:16px/1.5 "IBM Plex Sans KR","Malgun Gothic",sans-serif;word-break:keep-all}
+h1,h2,p,ol,ul{margin:0} h1{font-size:22px} h2{font-size:17px} a{color:var(--b);text-underline-offset:.2em}
+button,select,input[type=number]{font:inherit;min-height:44px;border:1.5px solid var(--ink);border-radius:6px;background:#fff;color:var(--ink);padding:0 14px}
+button{font-weight:600;cursor:pointer} button:hover{background:var(--soft)} button[aria-pressed=true]{background:var(--ink);color:#fff} button:disabled{opacity:.4;cursor:default}
+input[type=number]{width:6.2em;padding:0 8px} input[type=range]{width:100%;accent-color:var(--ink);min-height:28px}
+:focus-visible{outline:3px solid #e8502a;outline-offset:2px}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100dvh}
+#view{position:relative;min-height:0;background:#dfe2e5;overflow:hidden} #view canvas{display:block;width:100%;height:100%;touch-action:none}
+.bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none} .bar>*{pointer-events:auto}
+#top{top:12px} #bot{bottom:12px;background:#fff;border-radius:8px;padding:8px 14px} #bot label{flex:1;display:flex;gap:12px;align-items:center;white-space:nowrap}
+#msg{position:absolute;left:12px;top:68px;background:var(--bad);color:#fff;padding:8px 14px;border-radius:6px;max-width:min(90%,34em)}
+aside{overflow:auto;border-left:1px solid var(--line);padding:18px var(--pad) 40px;display:grid;gap:22px;align-content:start}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .mute{color:var(--mute);font-size:14px} section{display:grid;gap:10px}
+.ways{display:grid;gap:6px} .ways button{text-align:left;padding:8px 14px;line-height:1.35} .ways small{display:block;font-weight:400;font-size:13px}
+.sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px} .sl input{grid-column:1/-1} .sl b{font-variant-numeric:tabular-nums}
+#chk{list-style:none;padding:0;display:grid;gap:4px;font-size:14px} #chk li{padding-left:1.5em;text-indent:-1.5em} #chk li.x{color:var(--bad);font-weight:600}
+table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums} td,th{padding:5px 0;border-bottom:1px solid var(--line);text-align:left} td:last-child{text-align:right;font-weight:600}
+#sheets{padding:28px var(--pad) 56px;display:grid;gap:18px;border-top:1px solid var(--line)}
+.pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px} .pls figure{margin:0} .pls svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fafbfb} figcaption{font-size:14px;color:var(--mute)}
+.pls path{fill:#e9d7b4;stroke:#23262a;stroke-width:1;vector-effect:non-scaling-stroke;fill-rule:evenodd} .pls path[data-i]{cursor:pointer} .pls path[data-i]:hover,.pls path.on{fill:#e8502a} text{font-family:inherit;pointer-events:none}
+#one{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:center} #one svg{width:100%;height:auto;max-height:340px} #one path{fill:#e9d7b4;stroke:#23262a;stroke-width:1.5;vector-effect:non-scaling-stroke;fill-rule:evenodd}
+.cut{columns:9em;font-size:14px;font-variant-numeric:tabular-nums;list-style:none;padding:0}
+@media(max-width:900px){.app{grid-template-columns:1fr;height:auto} #view{height:62dvh;position:sticky;top:0;z-index:2} aside{border-left:0;overflow:visible} #one{grid-template-columns:1fr}}
+</style>
+<script type="importmap">{"imports":{"three":"https://cdnjs.cloudflare.com/ajax/libs/three.js/0.160.0/three.module.min.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
+</head>
+<body>
+<div class="app">
+  <main id="view" aria-label="게이트 3D">
+    <div class="bar" id="top">
+      <button data-view="hall">복도에서</button><button data-view="front">정면</button><button data-view="side">옆</button><button data-view="top">위</button>
+      <button id="school" aria-pressed="true">학교 보기</button><button id="pts" aria-pressed="true">점 보기</button>
+    </div>
+    <p id="msg" role="alert" hidden></p>
+    <div class="bar" id="bot"><label for="asm">조립 순서 <input type="range" id="asm" min="0" max="1000" value="1000"></label><button id="play">재생</button></div>
+  </main>
+  <aside>
+    <div><h1>게이트 조립 편집기</h1><p class="mute">주황 점을 끌면 모양이 바뀌고, 조각과 홈과 출력판도 함께 바뀌어요.</p><p class="row" style="gap:4px 14px;margin-top:6px"><a href="../" target="_top">발표 자료</a><a href="../model/" target="_top">5층 3D</a><a href="../pieces/" target="_top">조각표</a></p></div>
+    <section><h2>조립 방식</h2><div class="ways" id="ways" role="group" aria-label="조립 방식"></div></section>
+    <section><h2>크기</h2><div class="row" id="size" role="group" aria-label="크기"><button data-s="m">모형 1:8 (P1S)</button><button data-s="r">실물</button></div><div id="sl" style="display:grid;gap:10px"></div></section>
+    <section><h2>고른 점</h2>
+      <div class="row"><select id="sel" aria-label="점 고르기"></select><label>옆 <input type="number" id="py" step="10"></label><label>위 <input type="number" id="pz" step="10"></label></div>
+      <div class="row"><label><input type="checkbox" id="lr" checked> 좌우 대칭</label><label><input type="checkbox" id="fb"> 앞뒤 대칭</label></div>
+      <div class="row"><button id="undo">되돌리기</button><button id="redo">다시</button><button id="reset">처음 모양</button></div>
+      <div class="row"><button id="save">모양 저장</button><button id="load">모양 열기</button><input type="file" id="file" accept=".json" hidden></div>
+    </section>
+    <section><h2>조립 검사</h2><ul id="chk" aria-live="polite"></ul></section>
+    <section><h2>수량과 재료비</h2><table><tbody id="qty"></tbody></table><p class="mute" id="qn"></p></section>
+    <section><h2>파일</h2><div class="row" id="dl"></div></section>
+    <section><h2>끼우는 순서</h2><ol id="how" style="padding-left:1.3em"></ol></section>
+  </aside>
+</div>
+<div id="sheets"><h2 id="sh-t"></h2><div id="one"></div><div class="pls" id="pls"></div><div id="ext"></div>
+<p class="mute">치수는 mm. 끼워지는지와 겹치는지만 계산했고, 무게와 하중은 계산하지 않았어요. 실물은 넘어지지 않게 고정하는 방법을 따로 정해야 해요.</p></div>
+<script type="module">
+import * as THREE from 'three';
+import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+import * as C from './core.js';
+import { loadSchool } from '../model/school.js';
+const $ = i => document.getElementById(i), won = n => Math.round(n).toLocaleString('ko-KR') + '원';
+const A = { x: 26430, y: 24043 };                                   // 게이트 자리(도면 mm): 화장실 입구 다음 ~ 복도 끝 보 앞
+const G = (x, y, z) => [(x + A.x) / 1000, z / 1000, -(y + A.y) / 1000];   // 게이트 mm → 세계 m
+
+/* ---------- 조립 방식 ---------- */
+const TC = [['T', '판 두께', 'mm', [1.2, 3, .2, 1.6], [6, 18, 1, 9]], ['c', '홈 여유', 'mm', [.1, .6, .05, .25], [.2, 1.5, .1, .6]]];
+const latS = (a, wr, band, loose, yaw) => [['a', '부품 길이 (실물)', 'mm', [300, 520, 10, a]], ['wr', '부품 폭 비율', '', [.34, .56, .01, wr]], ['band', '게이트 두께 (실물)', 'mm', [260, 640, 20, band]], ['loose', '성글게', '%', [0, 45, 5, loose]], ['yaw', '돌리기', '°', [0, 45, 5, yaw]], ...TC];
+const WAY = {
+  cloth: { n: '당긴 천', d: '사진 1. 막대 뼈대에 별 모양 천을 당겨 걸어요.', D: 80, v: 1, f: C.nodes, s: [['nx', '가로 칸', '', [3, 7, 1, 5]], ['rows', '아치 칸', '', [10, 22, 2, 16]], ['d', '막대 굵기', 'mm', [2, 5, .5, 3], [8, 20, 1, 12]], ['c', '홈 여유', 'mm', [.3, 1, .1, .5], [1, 3, .2, 2]], ['tight', '천 줄여 재단', '%', [3, 15, 1, 7]], ['sag', '천이 파인 정도', '', [.2, .6, .02, .32]]],
+    how: ['번호가 적힌 이음새를 P1S로 뽑고, 막대를 표의 길이로 잘라요.', '발부터 위로, 막대를 바깥쪽에서 홈에 눌러 끼우고 케이블타이로 묶어요.', '별 천의 끝을 이웃 이음새 번호에 맞춰 당겨 걸고, 가운데를 묶어요.'] },
+  stagger: { n: '어긋난 판', d: '사진 2. 길쭉한 판을 엇갈리게 끼워 비늘처럼 세워요.', D: 170, v: 0, f: C.stagger, s: [['cols', '줄 수', '', [11, 19, 2, 15]], ['rows', '아치 단 수', '', [8, 18, 1, 11]], ['phi', '판을 튼 각도', '°', [30, 50, 1, 42]], ['wide', '판이 튀어나온 정도', '', [1.4, 1.95, .05, 1.85]], ['slit', '위아래 틈', '%', [4, 30, 2, 16]], ...TC],
+    how: ['게이트를 옆으로 눕힌 자세로, 왼쪽 발의 판부터 차례로 놓아요.', '다음 단의 판을 아래 두 판의 홈에 한 번에 밀어 넣어요. 한 판의 두 홈은 나란해요.', '반대쪽 발까지 다 끼우면 일으켜 세워요. 실물은 여러 명이 필요해요.'] },
+  slot: { n: '홈 판 쌓기', d: '사진 3. 똑같은 네모 판 한 종류를 세 방향으로 끼워요.', D: 230, v: 1, f: C.lattice, o: { style: 'slot' }, s: latS(400, .45, 420, 0, 0) },
+  curl: { n: '곡선 조각', d: '사진 4. 똑같은 물결 조각 한 종류를 세 방향으로 끼워요.', D: 230, v: 1, f: C.lattice, o: { style: 'curl' }, s: latS(400, .45, 540, 5, 30) },
+  waffle: { n: '직각 와플', d: '세로판과 가로판이 늘 직각으로 만나서 가장 튼튼하고 자르기 쉬워요.', D: 110, v: 1, f: C.waffle, s: [['ribs', '세로판 수', '', [5, 13, 1, 9]], ['lines', '가로판 수', '', [11, 25, 1, 19]], ['H', '판 폭 (실물)', 'mm', [120, 200, 5, 160]], ['T', '판 두께', 'mm', [1.2, 3, .2, 2], [6, 18, 1, 9]], ['c', '홈 여유', 'mm', [.1, .6, .05, .3], [.2, 1.5, .1, .6]]],
+    how: ['아치 모양 세로판을 두 겹씩 세워요. 이음 자리는 서로 어긋나 있어요.', '가로판을 바깥쪽에서 홈에 똑바로 밀어 넣어요. 아래에서 위로 올라가요.', '모든 홈이 직각이라 레이저나 3축 CNC로 그대로 자를 수 있어요.'] },
+};
+WAY.slot.how = WAY.curl.how = ['같은 부품을 필요한 수만큼 뽑거나 잘라요.', '가로 한 줄을 먼저 끼우고, 그 위로 줄을 쌓아 아치 한 겹을 만들어요.', '아치 한 겹씩 복도 방향으로 밀어 붙여요. 겹끼리는 한 방향으로만 끼워져요.'];
+const def = () => { const p = {}; for (const w in WAY) { p[w] = { m: {}, r: {} }; for (const [k, , , a, b] of WAY[w].s) { p[w].m[k] = a[3]; p[w].r[k] = (b || a)[3]; } } return p; };
+const S = { way: 'cloth', size: 'm', disp: C.zeroDisp(), par: def() };
+const okDisp = d => Array.isArray(d) && d.length === C.NU && d.every(r => Array.isArray(r) && r.length === C.NS && r.every(p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && Math.abs(v) < 4000)));
+function adopt(j) { if (!j || !WAY[j.way] || !['m', 'r'].includes(j.size) || !okDisp(j.disp)) return false; S.way = j.way; S.size = j.size; S.disp = j.disp; for (const w in WAY) for (const z of ['m', 'r']) for (const [k, , , a, b] of WAY[w].s) { const v = j.par?.[w]?.[z]?.[k], r = z === 'r' && b || a; if (Number.isFinite(v)) S.par[w][z][k] = Math.min(r[1], Math.max(r[0], v)); } return true; }
+try { adopt(JSON.parse(localStorage.getItem('gate-editor'))); } catch { /* 저장된 모양이 없거나 깨짐 → 처음 모양 */ }
+const q = new URLSearchParams(location.search).get('way'); if (WAY[q]) S.way = q;
+
+/* ---------- 3D ---------- */
+const view = $('view'), scene = new THREE.Scene(), ren = new THREE.WebGLRenderer({ antialias: true, preserveDrawingBuffer: true }), cam = new THREE.PerspectiveCamera(50, 1, .05, 300), ctl = new OrbitControls(cam, ren.domElement);
+scene.background = new THREE.Color('#dfe2e5'); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; view.prepend(ren.domElement); ctl.zoomToCursor = true; ctl.minDistance = .25; ctl.maxDistance = 40;
+scene.add(new THREE.HemisphereLight('#ffffff', '#b9b4aa', 1.7)); const sun = new THREE.DirectionalLight('#fff4e2', 2.6), mid = new THREE.Vector3(...G(C.L / 2, 0, 1200)); sun.position.copy(mid).add(new THREE.Vector3(3.2, 6, 2.4)); sun.target.position.copy(mid); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .01; Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: .5, far: 14 }); scene.add(sun, sun.target);
+const pad = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: '#e7e7e5', roughness: .9 })); pad.rotation.x = -Math.PI / 2; pad.position.set(mid.x, -.004, mid.z); pad.receiveShadow = true; scene.add(pad);
+let school = null, wantSchool = true; const showSchool = () => { if (school) for (const [k, g] of Object.entries(school)) g.visible = wantSchool || k === 'floor'; $('school').setAttribute('aria-pressed', wantSchool); draw(); };
+loadSchool(THREE, '../model/school.json').then(r => { school = r.groups; for (const [k, g] of Object.entries(school)) { g.traverse(o => { o.castShadow = false; }); if (k !== 'out' && k !== 'sign') scene.add(g); } pad.visible = false; showSchool(); }).catch(() => { $('school').disabled = true; });
+let queued = false; function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; ren.render(scene, cam); }); } } ctl.addEventListener('change', draw);
+new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); draw(); }).observe(view);
+const VIEW = { hall: [5700, -250, 1500, 1], front: [6300, 0, 1250, 0], side: [1200, -6500, 1400, 0], top: [1199, 0, 8200, 0] };
+function look(n) { const [x, y, z, s] = VIEW[n]; cam.position.set(...G(x, y, z)); ctl.target.set(...G(C.L / 2, 0, n === 'top' ? 0 : 1200)); wantSchool = !!s; ctl.update(); showSchool(); }
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => look(b.dataset.view)); $('school').onclick = () => { wantSchool = !wantSchool; showSchool(); };
+
+const tri = (r, h = []) => THREE.ShapeUtils.triangulateShape(r.map(p => new THREE.Vector2(...p)), h.map(a => a.map(p => new THREE.Vector2(...p))));
+const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .75, ...o }), MAT = { stagger: [M('#e4e2dc'), M('#2b2b2b')], slot: [M('#dcc191'), M('#241f1b')], curl: [M('#d9b67c'), M('#7a4a22')], waffle: [M('#dcc191'), M('#8a6a3c')], cloth: M('#f3f1ea', { side: THREE.DoubleSide, transparent: true, opacity: .86, roughness: .9 }), stick: M('#3c3f43'), node: M('#1f2124'), on: M('#e8502a') };
+const gate = new THREE.Group(), dots = new THREE.Group(); scene.add(gate, dots); let R = null, items = [];   // items = 끼우는 순서대로 { o: Mesh | [InstancedMesh, i], dir, base }
+const K = () => S.size === 'm' ? .125 : 1, opts = fast => ({ k: K(), D: WAY[S.way].D, bed: S.size === 'm' || S.way === 'cloth' ? [240, 240] : [2400, 1200], fast, ...WAY[S.way].o, ...S.par[S.way][S.size] });
+function geoOf(T, at) { const p = new Float32Array(T.length * 9), k = K(); let i = 0; for (const t of T) for (const v of t) { const w = at(v); const g = G(w[0] / k, w[1] / k, w[2] / k); p[i++] = g[0]; p[i++] = g[1]; p[i++] = g[2]; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
+function solid(ring, T, at, mats) { const t = C.extrude(ring, T, tri), caps = 3 * (t.length - ring.length * 2), g = geoOf(t, at); g.addGroup(0, caps, 0); g.addGroup(caps, t.length * 3 - caps, 1); return new THREE.Mesh(g, mats); }
+const V3 = d => new THREE.Vector3(d[0], d[2], -d[1]);
+function build() {
+  gate.traverse(o => o.geometry?.dispose()); gate.clear(); items = []; if (!R || R.bad) return; const mats = MAT[S.way], put = (m, dir, i) => { m.castShadow = m.receiveShadow = true; m.userData.i = i; gate.add(m); items.push({ o: m, dir: V3(dir) }); };
+  if (S.way === 'waffle') { const o = R.pieces.map((p, i) => [p, i]).sort((a, b) => (a[0].kind === 'L') - (b[0].kind === 'L') || (a[0].kind === 'R' ? a[0].i - b[0].i : Math.min(a[0].i, R.lines.length - 1 - a[0].i) - Math.min(b[0].i, R.lines.length - 1 - b[0].i))); for (const [p, i] of o) put(solid(p.ring, R.T, (a => v => a(...v))(C.place(p, R.T)), mats), p.kind === 'R' ? [0, 0, 1] : [0, ...p.d], i); }
+  else if (S.way === 'stagger') for (const p of R.order) put(solid(p.ring, R.T, (a => v => a(...v))(C.plateAt(p, R.T)), mats), p.dn, R.pieces.indexOf(p));
+  else if (S.way === 'cloth') {
+    const box = new THREE.CylinderGeometry(R.d / 2 / K() / 1000, R.d / 2 / K() / 1000, 1, 10), up = new THREE.Vector3(0, 1, 0), ord = a => [...a].sort((x, y) => x.h - y.h).map(x => x.v);
+    for (const n of ord(R.ns.map(v => ({ v, h: v.P[2] })))) { const t = C.nodeParts(n, R).flat(); put(new THREE.Mesh(geoOf(t, C.toWorld(n)), MAT.node), n.n, 'n' + n.id); }
+    for (const e of ord(R.es.map(v => ({ v, h: R.ns[v.a].P[2] + R.ns[v.b].P[2] })))) { const a = new THREE.Vector3(...G(...R.ns[e.a].P.map(v => v / K()))), b = new THREE.Vector3(...G(...R.ns[e.b].P.map(v => v / K()))), m = new THREE.Mesh(box, MAT.stick); m.position.copy(a).add(b).multiplyScalar(.5); m.quaternion.setFromUnitVectors(up, b.clone().sub(a).normalize()); m.scale.set(1, e.cut / K() / 1000, 1); put(m, R.ns[e.a].n, e.id); m.userData.home = m.position.clone(); }
+    for (const c of R.cells) put(new THREE.Mesh(geoOf(c.tri, v => v), MAT.cloth), R.ns[c.c - 1].n, c.id);
+  } else {
+    const n = R.pieces.length; if (!n) return; const t = C.extrude(R.one.ring, R.T, tri, R.one.holes), sides = 2 * (R.one.ring.length + R.one.holes.reduce((s, h) => s + h.length, 0)), g = new THREE.BufferGeometry(), f = 1 / K() / 1000, pos = new Float32Array(t.length * 9); let i = 0; for (const a of t) for (const v of a) { pos[i++] = v[0] * f; pos[i++] = v[1] * f; pos[i++] = (v[2] - R.T / 2) * f; }
+    g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.computeVertexNormals(); g.addGroup(0, (t.length - sides) * 3, 0); g.addGroup((t.length - sides) * 3, sides * 3, 1);
+    const m = new THREE.InstancedMesh(g, mats, n), x = new THREE.Matrix4(), dir = V3(R.pieces[0].f === 'Y' ? R.pieces[0].U : R.pieces.find(p => p.f === 'X').V); m.castShadow = m.receiveShadow = true; m.frustumCulled = false;
+    R.pieces.forEach((p, i) => { x.makeBasis(V3(p.U), V3(p.V), V3(p.N)); x.setPosition(...G(...p.P.map(v => v / K()))); m.setMatrixAt(i, x); items.push({ o: [m, i], dir, home: x.clone() }); }); gate.add(m);
+  }
+  pose();
+}
+function pose() { const t = +$('asm').value / 1000 * (items.length + 6), hid = new THREE.Matrix4().makeScale(0, 0, 0), x = new THREE.Matrix4(); let im = null; items.forEach((it, i) => { const u = Math.min(1, Math.max(0, (t - i) / 6)), off = (1 - u) ** 2 * .7; if (Array.isArray(it.o)) { im = it.o[0]; if (u <= 0) im.setMatrixAt(i, hid); else { x.copy(it.home); x.elements[12] += it.dir.x * off; x.elements[13] += it.dir.y * off; x.elements[14] += it.dir.z * off; im.setMatrixAt(i, x); } } else { it.o.visible = u > 0; it.o.position.copy(it.o.userData.home || new THREE.Vector3()).addScaledVector(it.dir, off); } }); if (im) im.instanceMatrix.needsUpdate = true; draw(); }
+$('asm').oninput = pose; let run = 0; $('play').onclick = () => { if (run) { cancelAnimationFrame(run); run = 0; $('play').textContent = '재생'; return; } if (+$('asm').value >= 1000) $('asm').value = 0; $('play').textContent = '멈춤'; let t0 = performance.now(), v0 = +$('asm').value; const f = t => { const v = v0 + (t - t0) / 12; $('asm').value = v; pose(); if (v < 1000) run = requestAnimationFrame(f); else { run = 0; $('play').textContent = '재생'; } }; run = requestAnimationFrame(f); };
+
+/* ---------- 점 ---------- */
+let sel = [2, 2]; const dg = new THREE.SphereGeometry(.036, 20, 14), dm = M('#f08a24', { depthTest: false, transparent: true }), ds = M('#e8502a', { depthTest: false, transparent: true });
+for (let a = 0; a < C.NU; a++) for (let b = 0; b < C.NS; b++) { const m = new THREE.Mesh(dg, dm); m.renderOrder = 9; m.userData.p = [a, b]; dots.add(m); $('sel').add(new Option(`${a + 1}번 단면 · ${['왼발', '왼쪽', '꼭대기', '오른쪽', '오른발'][b]}`, a + ',' + b)); }
+const pAt = (a, b, d = S.disp) => C.mid(d, a / (C.NU - 1), b / (C.NS - 1), WAY[S.way].D, WAY[S.way].v);
+function placeDots() { for (const m of dots.children) { const [a, b] = m.userData.p, on = a === sel[0] && b === sel[1]; m.position.set(...G(a / (C.NU - 1) * C.L, ...pAt(a, b))); m.material = on ? ds : dm; m.scale.setScalar(on ? 1.5 : 1); } $('sel').value = sel.join(); const [y, z] = pAt(...sel); $('py').value = Math.round(y); $('pz').value = Math.round(z); $('pz').disabled = sel[1] % (C.NS - 1) === 0; draw(); }
+function move(a, b, y, z) {                                         // 점을 (y, z) 로. 벽·천장·바닥 안으로만
+  const D = WAY[S.way].D, h0 = pAt(a, b, C.zeroDisp()), foot = b % (C.NS - 1) === 0; y = Math.min(C.W / 2 - D, Math.max(D - C.W / 2, y)); z = foot ? h0[1] : Math.min(C.TOP - D, Math.max(300, z)); const d = [Math.round(y - h0[0]), Math.round(z - h0[1])];
+  const as = $('fb').checked ? new Set([a, C.NU - 1 - a]) : [a]; for (const i of as) { S.disp[i][b] = [...d]; if ($('lr').checked) S.disp[i][C.NS - 1 - b] = b === (C.NS - 1) / 2 ? [0, d[1]] : [-d[0], d[1]]; }
+}
+const past = [], next = []; const snap = () => JSON.stringify(S.disp), mark = s => { if (s !== snap()) { past.push(s); next.length = 0; } $('undo').disabled = !past.length; $('redo').disabled = !next.length; };
+const go = (from, to) => () => { if (!from.length) return; to.push(snap()); S.disp = JSON.parse(from.pop()); mark(snap()); update(); }; $('undo').onclick = go(past, next); $('redo').onclick = go(next, past); $('reset').onclick = () => { const s = snap(); S.disp = C.zeroDisp(); mark(s); update(); };
+const ray = new THREE.Raycaster(), ptr = e => { const r = ren.domElement.getBoundingClientRect(); ray.setFromCamera(new THREE.Vector2((e.clientX - r.left) / r.width * 2 - 1, 1 - (e.clientY - r.top) / r.height * 2), cam); }; let drag = null;
+function near(e) { const r = ren.domElement.getBoundingClientRect(), v = new THREE.Vector3(); let best = null; if (dots.visible) for (const m of dots.children) { v.copy(m.position).project(cam); const d = Math.hypot((v.x + 1) / 2 * r.width + r.left - e.clientX, (1 - v.y) / 2 * r.height + r.top - e.clientY); if (v.z < 1 && d < (e.pointerType === 'touch' ? 26 : 15) && (!best || d < best.d)) best = { d, m }; } return best?.m; }
+ren.domElement.addEventListener('pointerdown', e => { const m = near(e); if (!m || e.button) return; e.stopImmediatePropagation(); sel = [...m.userData.p]; const v = cam.getWorldDirection(new THREE.Vector3()), n = Math.abs(v.x) > .3 ? new THREE.Vector3(1, 0, 0) : v.clone().negate(), pl = new THREE.Plane().setFromNormalAndCoplanarPoint(n, m.position), h = new THREE.Vector3(); ptr(e); if (!ray.ray.intersectPlane(pl, h)) return; drag = { pl, off: m.position.clone().sub(h), was: snap() }; ren.domElement.setPointerCapture(e.pointerId); placeDots(); }, true);
+let wait = false; ren.domElement.addEventListener('pointermove', e => { if (!drag) { ren.domElement.style.cursor = near(e) ? 'grab' : ''; return; } e.stopImmediatePropagation(); const h = new THREE.Vector3(); ptr(e); if (!ray.ray.intersectPlane(drag.pl, h)) return; h.add(drag.off); move(...sel, -h.z * 1000 - A.y, h.y * 1000); placeDots(); if (!wait) { wait = true; requestAnimationFrame(() => { wait = false; if (drag) update(true); }); } }, true);
+const drop = () => { if (!drag) return; mark(drag.was); drag = null; update(); }; ren.domElement.addEventListener('pointerup', drop, true); ren.domElement.addEventListener('pointercancel', drop, true);
+$('sel').onchange = e => { sel = e.target.value.split(',').map(Number); placeDots(); }; for (const i of ['py', 'pz']) $(i).onchange = () => { const y = +$('py').value, z = +$('pz').value; if (!Number.isFinite(y) || !Number.isFinite(z)) return placeDots(); const s = snap(); move(...sel, y, z); mark(s); update(); };
+$('pts').onclick = () => { dots.visible = !dots.visible; $('pts').setAttribute('aria-pressed', dots.visible); draw(); };
+
+/* ---------- 조각 그림과 파일 ---------- */
+const path = (r, f) => 'M' + r.map(p => f(p).map(v => v.toFixed(2)).join(' ')).join('L') + 'Z', isLat = () => S.way === 'slot' || S.way === 'curl';
+const plateList = () => !R || R.bad ? [] : isLat() ? [R.list] : R.plates;
+function plateSvg(L, bed, n) { const u = bed[0] / 34; return `<figure><svg viewBox="0 0 ${bed[0]} ${bed[1]}" role="img" aria-label="${n}번 판">` + L.map(p => { const f0 = C.onPlate(p), f = v => { const [x, y] = f0(v); return [x, bed[1] - y]; }, id = p.n && S.way === 'cloth' ? p.n.id : p.id, c = f0([p.x0 * 0, 0]), b = p.ring.map(f), cx = b.reduce((s, v) => s + v[0], 0) / b.length, cy = b.reduce((s, v) => s + v[1], 0) / b.length; return `<path data-i="${S.way === 'cloth' ? 'n' + id : isLat() ? 0 : R.pieces.indexOf(p)}" d="${path(p.ring, f)}${(p.holes || []).map(h => path(h, f)).join('')}"/>` + (isLat() ? '' : `<text x="${cx}" y="${cy}" font-size="${u}" text-anchor="middle" dominant-baseline="middle">${id}</text>`); }).join('') + `</svg><figcaption>${isLat() ? '한 판에 ' + L.length + '개' : n + '번 판 · ' + L.length + '개'}</figcaption></figure>`; }
+function pieceSvg(p, name) { const r = p.ring.map(v => [v[0], -v[1]]), x = r.map(v => v[0]), y = r.map(v => v[1]), x0 = Math.min(...x), y0 = Math.min(...y), w = Math.max(...x) - x0, h = Math.max(...y) - y0, m = Math.max(w, h) * .13, f = v => [v[0], -v[1]], u = Math.max(w, h) / 22;
+  return `<svg viewBox="${x0 - m} ${y0 - m} ${w + 2 * m} ${h + 2 * m}" role="img" aria-label="${name}"><path d="${path(p.ring, f)}${(p.holes || []).map(h => path(h, f)).join('')}"/>` + (p.sl || []).map(s => `<text x="${s.c[0]}" y="${-s.c[1]}" font-size="${u}" text-anchor="middle" fill="#b3261e" font-weight="700">${s.m}</text>`).join('') + `</svg><div><h2>${name}</h2><p>크기 ${w.toFixed(1)} × ${h.toFixed(1)} mm, 두께 ${R.T} mm${isLat() ? `<br>${R.pieces.length}개 모두 이 모양 하나예요.` : `<br>홈마다 적힌 번호가 끼울 짝이에요: ${[...new Set((p.sl || []).map(s => s.m))].join(', ')}`}</p></div>`; }
+let hi = null; function pick(i) { if (hi) { hi.o.material = hi.m; hi = null; } if (S.way === 'cloth' || isLat()) { if (S.way === 'cloth') { const m = gate.children.find(o => o.userData.i === i); if (m) { hi = { o: m, m: m.material }; m.material = MAT.on; } } draw(); return; } const m = gate.children.find(o => o.userData.i === i); if (m) { hi = { o: m, m: m.material }; m.material = [MAT.on, MAT.on]; } $('one').innerHTML = pieceSvg(R.pieces[i], R.pieces[i].id + ' 조각'); document.querySelectorAll('#pls path').forEach(p => p.classList.toggle('on', +p.dataset.i === i)); draw(); }
+$('pls').onclick = e => { const i = e.target.dataset?.i; if (i !== undefined) pick(S.way === 'cloth' ? i : +i); };
+let down = null; ren.domElement.addEventListener('pointerdown', e => { down = [e.clientX, e.clientY]; }); ren.domElement.addEventListener('click', e => { if (!down || Math.hypot(e.clientX - down[0], e.clientY - down[1]) > 4 || isLat()) return; ptr(e); const h = ray.intersectObjects(gate.children.filter(o => o.visible))[0]; if (h) pick(h.object.userData.i); });
+const save = (name, data, type = 'application/octet-stream') => { const a = document.createElement('a'); a.href = URL.createObjectURL(data instanceof Blob ? data : new Blob([data], { type })); a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 4000); };
+function plateStl(L) { const o = []; for (const p of L) { const f = C.onPlate(p); if (S.way === 'cloth') { const t = C.nodeParts(p.n, R).flat(), z0 = t.reduce((s, a) => Math.min(s, a[0][2], a[1][2], a[2][2]), 1e9); for (const a of t) o.push(a.map(v => [...f(v), v[2] - z0])); } else for (const a of C.extrude(p.ring, R.T, tri, p.holes)) o.push(a.map(v => [...f(v), v[2]])); } return C.stl(o); }
+const nm = () => `게이트_${WAY[S.way].n.replace(/ /g, '')}_${S.size === 'm' ? '1-8' : '실물'}`, cellPlates = () => { let x = 0; return R.cells.map(c => { const X = c.ring.map(v => v[0]), Y = c.ring.map(v => v[1]), x0 = Math.min(...X), p = { ring: c.ring, id: c.id, a: 0, x0, y0: Math.min(...Y), px: x, py: 0, w: Math.max(...X) - x0, h: Math.max(...Y) - Math.min(...Y) }; x += p.w + 10; return p; }); };
+const stickCsv = () => '\ufeff막대,길이 mm,이음새 1,이음새 2\n' + R.es.map(e => [e.id, e.cut.toFixed(1), R.ns[e.a].id, R.ns[e.b].id].join()).join('\n');
+const DL = { stl: ['출력판 STL', () => save(nm() + '_STL.zip', C.zip(plateList().map((L, i) => [`plate_${i + 1}.stl`, plateStl(L)])))], dxf: ['자르는 도면 DXF', () => save(nm() + '_DXF.zip', C.zip(plateList().map((L, i) => [`sheet_${i + 1}.dxf`, C.dxf(L)])))], cloth: ['천 재단 DXF', () => save(nm() + '_천.dxf', C.dxf(cellPlates()))], csv: ['막대 길이표 CSV', () => save(nm() + '_막대.csv', stickCsv(), 'text/csv')] };
+
+/* ---------- 다시 계산 ---------- */
+const COST = { pla: 28, gph: 22, ply: 47000, stick: 1910 };            // 원/g, g/h, 원/장(9T 자작 1220×2440, 앞 견적과 같은 단가), 원/1 m 막대
+function numbers() {
+  const rows = [], real = S.size === 'r', T = R.T, add = (a, b) => rows.push([a, b]); let won0 = 0, note = '';
+  if (S.way === 'cloth') { const g = R.vol / 1000 * 1.24, len = R.es.reduce((s, e) => s + e.cut, 0) / 1000, st = C.sticks(R.es, 1000), n = Array.isArray(st) ? st.length : Math.ceil(len * 1.12), cl = R.cells.reduce((s, c) => s + c.area, 0) / 1e6; add('이음새 (P1S)', `${R.ns.length}개 · ${R.plates.length}판`); add('출력 시간', `약 ${Math.round(g / COST.gph + R.plates.length * .2)}시간`); add('막대', `${R.es.length}개 · 1 m짜리 ${n}개`); add('별 천', `${R.cells.length}장 · ${cl < .1 ? (cl * 1e4).toFixed(0) + ' cm²' : cl.toFixed(1) + ' m²'}`); won0 = g * COST.pla + n * COST.stick; note = '천 값은 빠졌어요. 신축성 있는 천이어야 하고, 어떤 천을 쓸지는 정하지 않았어요.'; }
+  else { const n = R.plates.length, N = R.pieces.length; add('조각', isLat() ? `${N}개 (한 종류)` : `${N}개`); add('끼우는 곳', `${R.joints}곳`); if (real) { add('합판 1220×2440', `${n}장`); add('무게', `약 ${Math.round(R.area * T * 6e-7)} kg`); won0 = n * COST.ply * T / 9; note = '합판값만 넣었고, 자르는 값은 빠졌어요. 9 mm 자작합판 한 장을 4만 7천 원으로 봤어요.'; } else { const g = R.area * T * 1.24e-3; add('P1S 출력판', `${n}판`); add('출력 시간', `약 ${Math.round(g / COST.gph + n * .2)}시간`); won0 = g * COST.pla; } }
+  add('재료비', '약 ' + won(won0)); $('qty').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('qn').textContent = note;
+}
+function sheets() {
+  const L = plateList(), bed = opts().bed; $('sh-t').textContent = isLat() ? '부품 한 종류' : S.way === 'cloth' ? '이음새 출력판 (번호는 3D의 이음새 번호)' : '조각 배치 (조각을 누르면 짝이 나와요)'; $('pls').innerHTML = L.map((l, i) => plateSvg(l, bed, i + 1)).join('');
+  $('one').innerHTML = isLat() ? pieceSvg(R.one, '모든 자리에 쓰는 부품') : S.way === 'cloth' ? '' : pieceSvg(R.pieces[0], R.pieces[0].id + ' 조각'); $('one').hidden = S.way === 'cloth';
+  $('ext').innerHTML = S.way !== 'cloth' ? '' : `<h2>별 천 본 (${R.cells.length}장)</h2><p class="mute">끝에 적힌 번호의 이음새에 걸어요. 당겨지도록 이미 줄여 그렸어요.</p><div class="pls" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">` + R.cells.map(c => { const X = c.ring.map(v => v[0]), Y = c.ring.map(v => -v[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), m = w * .12; return `<figure><svg viewBox="${Math.min(...X) - m} ${Math.min(...Y) - m} ${w + 2 * m} ${h + 2 * m}"><path d="${path(c.ring, v => [v[0], -v[1]])}"/>${c.tips.map(t => `<text x="${t.p[0]}" y="${-t.p[1]}" font-size="${w / 11}" text-anchor="middle" fill="#b3261e">${t.id}</text>`).join('')}</svg><figcaption>${c.id} · 가운데 ${c.c}</figcaption></figure>`; }).join('') + `</div><h2 style="margin-top:22px">막대 자르는 길이</h2><ul class="cut">${R.es.map(e => `<li>${e.id} ${e.cut.toFixed(1)}</li>`).join('')}</ul>`;
+}
+function update(fast) {
+  let r; try { r = WAY[S.way].f(S.disp, opts(fast)); } catch (e) { console.error(e); r = { bad: '이 모양은 계산하지 못했어요. 점을 조금 되돌려 주세요.' }; } $('msg').hidden = !r.bad; $('msg').textContent = r.bad || ''; hi = null; placeDots(); if (r.bad) { $('chk').innerHTML = ''; document.querySelectorAll('#dl button').forEach(b => b.disabled = true); return; }
+  R = r; build(); $('chk').innerHTML = R.issues.map(([k, t]) => `<li class="${k ? '' : 'x'}">${k ? '✓' : '✕'} ${t}</li>`).join(''); if (fast) return;
+  numbers(); sheets(); document.querySelectorAll('#dl button').forEach(b => b.disabled = false); try { localStorage.setItem('gate-editor', JSON.stringify(S)); } catch { /* 저장 공간이 막혀 있어도 편집은 됨 */ }
+}
+function panel() {
+  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}<small>${w.d}</small></button>`).join(''); document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.size));
+  const P = S.par[S.way][S.size]; $('sl').innerHTML = WAY[S.way].s.map(([k, n, u, a, b]) => { const r = S.size === 'r' && b || a; return `<label class="sl"><span>${n}</span><b id="v-${k}">${P[k]}${u && ' ' + u}</b><input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${P[k]}"></label>`; }).join('');
+  $('how').innerHTML = WAY[S.way].how.map(t => `<li>${t}</li>`).join(''); const f = S.way === 'cloth' ? ['stl', 'cloth', 'csv'] : S.size === 'r' ? ['dxf'] : ['stl', 'dxf']; $('dl').innerHTML = f.map(k => `<button data-d="${k}">${DL[k][0]}</button>`).join('');
+}
+$('ways').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.way = b.dataset.w; panel(); update(); }; $('size').onclick = e => { if (!e.target.dataset.s) return; S.size = e.target.dataset.s; panel(); update(); }; $('dl').onclick = e => DL[e.target.dataset.d]?.[1]();
+$('sl').oninput = e => { const k = e.target.dataset.k, s = WAY[S.way].s.find(v => v[0] === k); S.par[S.way][S.size][k] = +e.target.value; $('v-' + k).textContent = e.target.value + (s[2] && ' ' + s[2]); update(true); }; $('sl').onchange = () => update();
+$('save').onclick = () => save('게이트_모양.json', JSON.stringify(S), 'application/json'); $('load').onclick = () => $('file').click(); $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j = null; try { j = JSON.parse(await f.text()); } catch { /* 아래에서 알림 */ } const s = snap(); if (adopt(j)) { mark(s); panel(); update(); } else { $('msg').hidden = false; $('msg').textContent = '이 편집기에서 저장한 모양 파일이 아니에요.'; } };
+$('undo').disabled = $('redo').disabled = true; panel(); update(); look('hall');
+window.editor = { S, cam, ctl, dots, draw, look, get R() { return R; }, get ready() { return !!school; } };
+</script>
+</body>
+</html>
