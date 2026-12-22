@@ -45,7 +45,7 @@ small.note{position:absolute;right:14px;top:10px;font-size:13px;color:var(--mute
 <header>
   <div>
     <h1>건축전문대학원 5층</h1>
-    <p>종합복지관 5층 시설계획 도면(26.02.19)의 평면을 세운 모델 · 천장 2700 · 보 밑 2550</p>
+    <p>학교 모델링 파일로 만든 5층 · 복도 천장 2500 · 복도 끝 보 밑 2400 (모델에 없는 방은 26.02.19 도면의 벽선)</p>
   </div>
   <div class="bar" id="views">
     <button data-v="iso" aria-pressed="true">비스듬히</button>
@@ -54,6 +54,7 @@ small.note{position:absolute;right:14px;top:10px;font-size:13px;color:var(--mute
     <button data-v="eye" aria-pressed="false">안에서 걷기</button>
     <button type="button" id="open-sheet" aria-pressed="false" style="border-color:var(--acc);color:var(--acc);font-weight:600">조각 펼침 · 조립성</button>
     <a href="../" target="_top" style="min-height:40px;padding:0 14px;border-radius:20px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;font-size:14px;text-decoration:none">발표 자료</a>
+    <a href="../assembly/" target="_top" style="
     <a href="./fan-editor.html" style="min-height:40px;padding:0 14px;border-radius:20px;border:1px solid light-dark(#c9c5bb,#3a3e44);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;font-size:14px;text-decoration:none">부채꼴 편집기 ↗</a>
     <a href="./gate-kit/index.html" style="min-height:40px;padding:0 14px;border-radius:20px;border:1px solid light-dark(#c9c5bb,#3a3e44);background:var(--panel);color:var(--ink);display:inline-flex;align-items:center;font-size:14px;text-decoration:none">P1S 조립 키트 ↗</a>
   </div>
@@ -61,7 +62,7 @@ small.note{position:absolute;right:14px;top:10px;font-size:13px;color:var(--mute
 <main>
   <div id="msg">3D 모델 불러오는 중…</div>
   <div id="labels"></div>
-  <small class="note">끌어서 돌리기 · 휠로 확대 · 오른쪽 끌기로 옮기기 · '안에서 걷기'는 지붕을 덮고 눈높이로 걸어요. 바닥판·지붕은 도면 벽선으로 만든 건물 윤곽, 창은 통유리로 단순화. 게이트는 문·통로가 없는 복도 안쪽에 두었어요. '위치' 슬라이더로 옮기면 걸리는 문·통로는 자동으로 비워요(높이 2100 가정). 도면에 방위표가 없어 북쪽은 도면 위쪽으로 두었어요 — 북쪽 슬라이더로 맞춰 주세요.</small>
+  <small class="note">끌어서 돌리기 · 휠로 확대 · 오른쪽 끌기로 옮기기 · '안에서 걷기'는 지붕을 덮고 눈높이로 걸어요. 복도·홀·로툰다·연구실은 학교 모델링 파일, 나머지 방은 도면 벽선이에요. 게이트는 문·통로가 없는 복도 안쪽에 두었어요. '위치' 슬라이더로 옮기면 걸리는 문·통로는 자동으로 비워요(높이 2100 가정). 도면에 방위표가 없어 북쪽은 도면 위쪽으로 두었어요 — 북쪽 슬라이더로 맞춰 주세요.</small>
   <div class="dock" id="sunbar" style="bottom:60px"></div>
   <div id="walkhelp" hidden>화면 클릭 → 마우스로 둘러보기(ESC로 풀기) · WASD·방향키 걷기 · Shift 빠르게 · Space 점프</div>
   <div id="pad" hidden><button data-k="f" aria-label="앞으로">▲</button><button data-k="l" aria-label="왼쪽">◀</button><button data-k="b" aria-label="뒤로">▼</button><button data-k="r" aria-label="오른쪽">▶</button></div>
@@ -77,16 +78,22 @@ import { Octree } from 'three/addons/math/Octree.js';
 import { Capsule } from 'three/addons/math/Capsule.js';
 {
 const D = JSON.parse(document.getElementById('plan').textContent);
+let SCH = null; // 학교모델링.skp 에서 뽑은 모델(school.json). 못 읽으면 도면 선으로 세운 예전 모델을 씀
+try { const { loadSchool } = await import('./school.js'); SCH = await loadSchool(THREE, './school.json'); } catch (e) { console.warn('학교 모델을 못 읽어 도면 모델로 엽니다', e); }
+const SRC = SCH ? SCH.plan : D; // 모델에 없는 방은 도면 선으로 채움
 const main = document.querySelector('main'), msg = document.getElementById('msg');
 const S = 0.001; // mm → m
 const P = (x, y, z) => new THREE.Vector3(x * S, z * S, -y * S); // 도면 (x,y) + 높이 z → three (x, 위, -y)
 
 const LAYERS = [
-  { k: 'wall', name: '콘크리트벽', col: '#b9b4aa', op: 1 },
+  { k: 'wall', name: '벽·기둥', col: '#b9b4aa', op: 1 },
   { k: 'partition', name: '간막이', col: '#d8cfbf', op: 1 },
   { k: 'glass', name: '유리·창', col: '#7cc4dc', op: 0.32 },
   { k: 'column', name: '기둥', col: '#a29d94', op: 1 },
-  { k: 'ceil', name: '지붕', col: '#d9d5cc', op: 1, off: true },
+  { k: 'ceil', name: '천장', col: '#d9d5cc', op: 1, off: true },
+  { k: 'etc', name: '책장·천', col: '#39406f', op: 1 },
+  { k: 'sign', name: '개원 현수막', col: '#2c3a78', op: 1, off: true },
+  { k: 'out', name: '바깥', col: '#8d9094', op: 1 },
 ];
 const ROOMS = [
   ['로툰다', 13000, 24000], ['복도', 33000, 24200], ['5층 8~11호실 (연구실)', 36000, 31000],
@@ -103,7 +110,7 @@ renderer.toneMapping = THREE.ACESFilmicToneMapping; renderer.toneMappingExposure
 main.prepend(renderer.domElement);
 const cam = new THREE.PerspectiveCamera(40, 1, 0.05, 3000);
 const ctl = new OrbitControls(cam, renderer.domElement);
-ctl.enableDamping = true;
+ctl.enableDamping = true; ctl.zoomToCursor = true; ctl.minDistance = .4; ctl.maxDistance = 200;
 const hemi = new THREE.HemisphereLight(0xbfd8ff, 0xe2dccf, 0.9); scene.add(hemi); // 아래쪽 색 = 바닥에서 튕긴 빛 → 천장 아랫면
 const sun = new THREE.DirectionalLight(0xffffff, 3); sun.castShadow = true;
 sun.shadow.mapSize.set(4096, 4096); sun.shadow.bias = -0.0004; sun.shadow.normalBias = 0.03;
@@ -166,17 +173,17 @@ function topEdges(lines) { // 벽 윗선: 모형처럼 또렷하게
   for (const L of lines) for (let i = 0; i < L.length - 1; i++) v.push(...P(...L[i], H), ...P(...L[i + 1], H));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3)); return g;
 }
-function slabGeo() { // 건물 윤곽(D.floor, make_5f_floor.py)을 두께 0.2로 밀어 올린 판. 도면 (x, y) → 세계 (x, 0~0.2, -y)
-  const g = new THREE.ExtrudeGeometry(D.floor.map(r => new THREE.Shape(r.map(([x, y]) => new THREE.Vector2(x * S, y * S)))), { depth: 0.2, bevelEnabled: false });
+function slabGeo(rings = D.floor) { // 건물 윤곽(D.floor, make_5f_floor.py)을 두께 0.2로 밀어 올린 판. 도면 (x, y) → 세계 (x, 0~0.2, -y)
+  const g = new THREE.ExtrudeGeometry(rings.map(r => new THREE.Shape(r.map(([x, y]) => new THREE.Vector2(x * S, y * S)))), { depth: 0.2, bevelEnabled: false });
   g.rotateX(-Math.PI / 2); return g;
 }
 function build() {
-  for (const g of Object.values(groups)) { scene.remove(g); g.traverse(o => o.geometry?.dispose()); }
+  for (const g of Object.values(groups)) { scene.remove(g); g.traverse(o => o.userData.school || o.geometry?.dispose()); }
   for (const L of LAYERS) {
     const glass = L.k === 'glass';
     const grp = new THREE.Group(), mat = new THREE.MeshStandardMaterial({ color: L.col, side: THREE.DoubleSide, transparent: L.op < 1, opacity: L.op, depthWrite: L.op === 1, roughness: glass ? 0.05 : 0.85, metalness: glass ? 0.1 : 0 });
     if (L.k === 'column') {
-      for (const c of D.column) {
+      for (const c of SRC.column) {
         const cx = c.map(p => p[0]), cy = c.map(p => p[1]);
         const w = Math.max(...cx) - Math.min(...cx), d = Math.max(...cy) - Math.min(...cy);
         const m = new THREE.Mesh(new THREE.BoxGeometry(w * S, H * S, d * S), mat);
@@ -184,22 +191,24 @@ function build() {
         grp.add(m);
       }
     } else if (L.k === 'ceil') {
-      const m = new THREE.Mesh(slabGeo(), mat); m.position.y = H * S; grp.add(m);
-    } else {
-      grp.add(new THREE.Mesh(wallGeo(D[L.k]), mat));
-      grp.add(new THREE.LineSegments(topEdges(D[L.k]), new THREE.LineBasicMaterial({ color: L.k === 'glass' ? '#3c8fb0' : '#45423d' })));
+      const m = new THREE.Mesh(slabGeo(SCH ? SRC.roof : D.floor), mat); m.position.y = H * S; grp.add(m);
+    } else if (SRC[L.k]) {
+      grp.add(new THREE.Mesh(wallGeo(SRC[L.k]), mat));
+      grp.add(new THREE.LineSegments(topEdges(SRC[L.k]), new THREE.LineBasicMaterial({ color: L.k === 'glass' ? '#3c8fb0' : '#45423d' })));
     }
-    grp.traverse(o => { if (o.isMesh) { o.castShadow = !glass; o.receiveShadow = !glass; } }); // 유리는 빛이 지나감
+    grp.traverse(o => { if (o.isMesh && !o.userData.school) { o.castShadow = !glass; o.receiveShadow = !glass; } }); // 유리는 빛이 지나감
+    if (SCH?.groups[L.k]) for (const m of SCH.groups[L.k].children) { const c = m.clone(); c.userData.school = true; grp.add(c); }
     grp.visible = document.getElementById('t-' + L.k)?.checked ?? !L.off;
     groups[L.k] = grp; scene.add(grp);
   }
   rebuildWorld();
 }
 // 바닥판 + 계단 선 (높이와 무관)
-const floor = new THREE.Mesh(slabGeo(), new THREE.MeshStandardMaterial({ color: '#efece5', roughness: 0.7 }));
-floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor);
+const floor = new THREE.Mesh(slabGeo(SRC.floor), new THREE.MeshStandardMaterial({ color: '#efece5', roughness: 0.7 }));
+floor.position.y = -0.2; floor.receiveShadow = true; scene.add(floor); if (SCH) scene.add(SCH.groups.floor);
 const ground = new THREE.Mesh(new THREE.PlaneGeometry(800, 800), new THREE.MeshStandardMaterial({ color: '#9a9b93', roughness: 1 }));
-ground.rotation.x = -Math.PI / 2; ground.position.set(C.x, -0.25, C.z); ground.receiveShadow = true; scene.add(ground);
+ground.rotation.x = -Math.PI / 2; ground.position.set(C.x, SCH ? -3.65 : -0.25, C.z); // 모델에 아래층 바닥·바깥 테라스가 있어 땅을 내림
+ ground.receiveShadow = true; scene.add(ground);
 {
   const v = []; for (const L of D.stair) for (let i = 0; i < L.length - 1; i++) v.push(...P(...L[i], 5), ...P(...L[i + 1], 5));
   const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(v, 3));
@@ -227,9 +236,9 @@ const spans = [...lab.children];
 const anchors = ROOMS.map(r => P(r[1], r[2], r[3] ? 2000 : 900));
 // ── 게이트 격자: Rezaei Rad·Meyboom·Hoban (2026) 「Engineering-integrated robotic timber diagrids」 방식
 // 곡면을 '평면'으로 잘라 웹(합판 띠)을 만들고, 두 방향 웹이 만나는 곳마다 반턱 짜임(cross-lap). 웹은 평면이라 합판 한 장에서 그대로 깎임.
-// 자리: 복도(남쪽 벽면 y 22570 ~ 북쪽 벽면 y 25550, 약 3.0 m), 시작 x는 '위치' 슬라이더. 기본값은 문·통로가 없는 복도 안쪽(x 26450~29758 중 26600~29600). 높이는 보 밑 2550까지. 문·통로는 비우고 문틀을 두름.
-const GATE = { x0: 0, yS: 22570, yN: 25550, top: 2550, T: 15 }; // T = 합판 두께 15 mm (논문: 7겹 15 mm)
-const gp = { mode: 'follow', shape: 'arch', x0: 26600, L: 3000, gap: 200, ang: 45, h: 100, bulge: 100, R: 1300, fill: true, ribs: true, clr: 0, dmax: 350, even: true, colors: true, explode: 0, seq: 100, arrows: false, jointMode: 'status', symU: false, symS: false };
+// 자리: 복도(남쪽 걸레받이 y 22571 ~ 북쪽 벽 앞 천 y 25515, 약 2.9 m), 시작 x는 '위치' 슬라이더. 기본값은 문·통로가 없는 복도 안쪽(x 26463~28858 중 26550~28850). 높이는 천장 2500 밑까지. 문·통로는 비우고 문틀을 두름.
+const GATE = { x0: 0, yS: 22575, yN: 25505, top: 2490, T: 15 }; // T = 합판 두께 15 mm (논문: 7겹 15 mm)
+const gp = { mode: 'follow', shape: 'arch', x0: 26550, L: 2300, gap: 200, ang: 45, h: 100, bulge: 100, R: 1300, fill: true, ribs: true, clr: 0, dmax: 350, even: true, colors: true, explode: 0, seq: 100, arrows: false, jointMode: 'status', symU: false, symS: false };
 let lastGateData = null, selWebId = null, selJointId = null, sheetTab = 'unroll', seqTimer = 0, hoverHdl = null, selHdl = { a: 2, b: 2 };
 const FAM_META = [
   { key: 'B', name: '대각 띠 B', color: '#3b69b8', wood: '#d8b98c', notchSide: 'outer', stage: 1 },

@@ -183,7 +183,7 @@ const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
 renderer.setPixelRatio(Math.min(devicePixelRatio, 2)); view.prepend(renderer.domElement);
 const scene = new THREE.Scene();
 const cam = new THREE.PerspectiveCamera(35, 1, 1, 20000);
-const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true;
+const ctl = new OrbitControls(cam, renderer.domElement); ctl.enableDamping = true; ctl.zoomToCursor = true;
 scene.add(new THREE.HemisphereLight(0xffffff, 0x8a8f96, 1.6));
 const sun = new THREE.DirectionalLight(0xffffff, 1.6); sun.position.set(1, 2, 1.4); scene.add(sun);
 let group = null, items = [], data = null, kind = '1-8', sel = null, playing = false;
@@ -211,7 +211,7 @@ function build() {
   for (const k of keys) { const m = mesh(k.v, k.t, COL.K); m.userData = { ...k, f: 'K' }; group.add(m); items.push({ m, p: m.userData, step: n + 1, dir: P3(0, 0, 0), s: 0 }); }
   scene.add(group);
   const box = new THREE.Box3().setFromObject(group), c = box.getCenter(new THREE.Vector3()), sz = box.getSize(new THREE.Vector3()).length();
-  ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(-.75, .45, .9).multiplyScalar(sz * 1.05)); cam.near = sz / 100; cam.far = sz * 20; cam.updateProjectionMatrix();
+  ctl.target.copy(c); cam.position.copy(c).add(new THREE.Vector3(-.75, .45, .9).multiplyScalar(sz * 1.05)); cam.near = sz / 1000; ctl.minDistance = sz / 40; ctl.maxDistance = sz * 6; cam.far = sz * 20; cam.updateProjectionMatrix();
   const st = $('step'); st.max = n + (keys.length ? 1 : 0); st.value = st.max; setStep(+st.value);
 }
 
