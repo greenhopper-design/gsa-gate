@@ -1,0 +1,9 @@
+// node struct_export.mjs real.json : 실물 1:1 조각을 struct_check.py 가 읽는 꼴로 내보냄
+import { writeFileSync } from 'node:fs';
+import * as C from './core.js';
+const d = C.zeroDisp(), B = { k: 1, bed: [2400, 1200], c: .3 }, o = {};
+for (const [n, st, band, loose, yaw, T] of [['slot', 'slot', 420, 0, 0, 9], ['slot', 'slot', 420, 0, 0, 12], ['slot', 'slot', 420, 0, 0, 15], ['curl', 'curl', 540, 5, 30, 12], ['curl', 'curl', 540, 5, 30, 18]]) { const r = C.lattice(d, { ...B, T, D: 230, style: st, a: 400, wr: .45, yaw, loose, band }), id = new Map(r.pieces.map((p, i) => [p.f + p.q.join(','), i])); o[n + T] = { T, plates: r.plates.length, area: r.area, wd: 180, pieces: r.pieces.map(p => ({ P: p.P, U: p.U, V: p.V, nb: p.nb.map(([k, t, s]) => [id.get(k) ?? -1, t, s]) })) }; }
+for (const T of [9, 12]) { const w = C.waffle(d, { ...B, T, H: 160, D: 190, ribs: 8, lines: 17, seg: 5 }); o['waffle' + T] = { T, plates: w.plates.length, area: w.area, X: w.X, lines: w.lines, H: w.H, pieces: w.pieces.map(p => p.id) }; }
+for (const T of [9, 12]) { const r = C.stagger(d, { ...B, T, D: 170, cols: 15, rows: 11, phi: 42, wide: 1.85, slit: 16 }), at = new Map(r.pieces.map((p, i) => [p, i])), y = r.pieces.map(p => p.ring.map(v => v[1])); o['stagger' + T] = { T, plates: r.plates.length, area: r.area, h: Math.max(...y.flat()) - Math.min(...y.flat()), J: r.J.map(q => [at.get(q.lo), at.get(q.hi), q.p, q.d]), pieces: r.pieces.map(p => ({ P: p.P, U: p.U, V: p.V, z0: Math.min(...p.ring.map(v => p.P[2] + p.U[2] * v[0] + p.V[2] * v[1])) })) }; }
+for (const D of [12, 20]) { const g = C.nodes(d, { k: 1, D: 80, d: D, c: 2, nx: 5, rows: 16, bed: [240, 240] }); o['cloth' + D] = { d: D, plates: g.plates.length, vol: g.vol, P: g.ns.map(n => n.P), feet: g.ns.flatMap((n, i) => n.foot ? [i] : []), E: g.es.map(e => [e.a, e.b]) }; }
+writeFileSync(process.argv[2], JSON.stringify(o));

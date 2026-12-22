@@ -87,8 +87,8 @@ function outOfRoom(disp, H, D, v) { let worst = 0; for (let a = 0; a <= 12; a++)
 /* ---------- 방식 1: 직각 와플 (두 겹 판) ---------- */
 // 세로판은 x=일정 평면, 가로판은 x 축을 품은 평면 → 형태를 어떻게 바꿔도 늘 90° 로 만남.
 function cuts(n, m) { return n === 1 ? [[], []] : [Array.from({ length: n - 1 }, (_, q) => round(m * (q + 1) / n)), Array.from({ length: n }, (_, q) => round(m * (q + .5) / n))]; }
-function split(m, make, bed) {                             // 두 겹의 이음 자리를 서로 어긋나게. 조각마다 짝 2개 이상 + 판에 들어감
-  for (let n = 1; n <= m; n++) {
+function split(m, make, bed, n0 = 1) {                             // 두 겹의 이음 자리를 서로 어긋나게. 조각마다 짝 2개 이상 + 판에 들어감
+  for (let n = n0; n <= m; n++) {
     const [A, B] = cuts(n, m); if (A.some(c => B.includes(c))) break;
     const segs = [A, B].map(C => [0, ...C, m].slice(0, -1).map((a, i) => [a, [...C, m][i]]));
     if (segs.flat().some(([a, b]) => b - a < 2)) break;
@@ -96,6 +96,8 @@ function split(m, make, bed) {                             // 두 겹의 이음 
   }
   return { out: [[make(0, m)], [make(0, m)]], ok: false };
 }
+// 홈 바닥 A→B 양 구석에 드릴 날(반지름 r)이 들어갈 반달 자리. CNC 는 안쪽 구석을 직각으로 못 깎아서, 없으면 끝까지 안 끼워짐
+const bone = (A, B, m, r) => { if (!r) return [A, B]; const l = hypot(B[0] - A[0], B[1] - A[1]), b = [(B[0] - A[0]) / l, (B[1] - A[1]) / l], arc = c => Array.from({ length: 9 }, (_, i) => { const t = i * PI / 8; return [0, 1].map(q => c[q] - b[q] * r * cos(t) + m[q] * r * sin(t)); }); return [...arc(lp(A, B, r / l)), ...arc(lp(B, A, r / l))]; };
 export function waffle(disp, o) {
   const { k, T, c, ribs: nr, lines: nl, bed, D, gap = 4 } = o, H = o.H * k, w = 2 * T + c, g = min(.1, c / 4), issues = [], m = max(80 * k, 3 * T), Lk = L * k;
   const mean = Array.from({ length: N + 1 }, () => [0, 0]);
@@ -120,12 +122,12 @@ export function waffle(disp, o) {
         const { p, d } = lines[j], e = [-d[1], d[0]], side = q => [p[0] + e[0] * q * w / 2, p[1] + e[1] * q * w / 2], bot = J[i][j].mid - g;
         let S = [1, -1].map(q => { const P = side(q), h = hit(s.O, P, d, J[i][j].b.t); return { h, P, bot: [P[0] + d[0] * bot, P[1] + d[1] * bot] }; }); if (!S[0].h || !S[1].h) continue;
         if (S[0].h.κ < S[1].h.κ) S = [S[1], S[0]];
-        ring.push(...range(s.O, S[0].h.κ, κ).reverse(), S[0].bot, S[1].bot); κ = S[1].h.κ;
+        ring.push(...range(s.O, S[0].h.κ, κ).reverse(), ...bone(S[0].bot, S[1].bot, [-d[0], -d[1]], o.bit)); κ = S[1].h.κ;
         sl.push({ m: V(j), c: [p[0] + d[0] * J[i][j].b.t, p[1] + d[1] * J[i][j].b.t], d: J[i][j].b.t - bot });
       }
       ring.push(...range(s.O, κa, κ).reverse()); return { ring, sl: sl.reverse() };
     };
-    const r = split(nl, make, bed); fit &&= r.ok;
+    const r = split(nl, make, bed, o.seg); fit &&= r.ok;
     r.out.forEach((S, q) => S.forEach((x, z) => pieces.push({ ...x, id: `${R(i)}-${'AB'[q]}${z + 1}`, kind: 'R', i, q, x: X[i] })));
   });
   const xs = [...new Set([...Array.from({ length: 49 }, (_, i) => Lk * i / 48), ...X])].sort((a, b) => a - b), sx = xs.map(x => { const i = X.indexOf(x); return i < 0 ? section(disp, x / Lk, H, k, D) : secs[i]; });
@@ -136,10 +138,10 @@ export function waffle(disp, o) {
     const xc = i => i === 0 ? 0 : i === nr ? Lk : (X[i - 1] + X[i]) / 2;
     const make = (a, b) => {
       const ring = [], sl = []; let x = xc(a);
-      for (let i = a; i < b; i++) { const top = J[i][j].mid + g; ring.push(...run(E[0], x, X[i] - w / 2), [X[i] - w / 2, top], [X[i] + w / 2, top]); x = X[i] + w / 2; sl.push({ m: R(i), c: [X[i], J[i][j].a.t], d: top - J[i][j].a.t }); }
+      for (let i = a; i < b; i++) { const top = J[i][j].mid + g; ring.push(...run(E[0], x, X[i] - w / 2), ...bone([X[i] - w / 2, top], [X[i] + w / 2, top], [0, 1], o.bit)); x = X[i] + w / 2; sl.push({ m: R(i), c: [X[i], J[i][j].a.t], d: top - J[i][j].a.t }); }
       ring.push(...run(E[0], x, xc(b)), ...run(E[1], xc(a), xc(b)).reverse()); return { ring, sl };
     };
-    const r = split(nr, make, bed); fit &&= r.ok;
+    const r = split(nr, make, bed, o.segL); fit &&= r.ok;
     r.out.forEach((S, q) => S.forEach((y, z) => pieces.push({ ...y, id: `${V(j)}-${'AB'[q]}${z + 1}`, kind: 'L', i: j, q, p, d })));
   }
   for (const p of pieces) { Object.assign(p, lay(p.ring, bed)); p.area = abs(area(p.ring)); }
@@ -337,9 +339,21 @@ export function extrude(ring, T, tri, holes = []) { // 외곽은 반시계, 구�
   for (let [a, b, c] of tri(ring, holes)) { if ((all[b][0] - all[a][0]) * (all[c][1] - all[a][1]) - (all[b][1] - all[a][1]) * (all[c][0] - all[a][0]) < 0) [b, c] = [c, b]; t.push([P(a, 0), P(c, 0), P(b, 0)], [P(a, T), P(b, T), P(c, T)]); }
   for (const r of [ring, ...holes]) { const n = r.length; for (let i = 0; i < n; i++) { const a = o + i, b = o + (i + 1) % n; t.push([P(a, 0), P(b, 0), P(b, T)], [P(a, 0), P(b, T), P(a, T)]); } o += n; } return t;
 }
+// 실물 비용 (원). 단가는 여기서만 바꿈. 9T·18T 는 카페 글, 12T 는 우드모아 표시가, CNC 는 숨고 사례의 두 배, 시급은 2026 최저임금
+export const PRICE = { ply: [[9, 47000], [12, 60500], [18, 74500]], cnc: 40000, feed: 3, sheetMin: 15, wage: 10320, pieceMin: 6, jointMin: 3, setupH: 5, misc: [['나사·본드', 30000], ['바닥판·미끄럼 방지', 50000], ['운반', 100000]], spare: .1 };
+export function cost(r) {
+  const T = r.T, P = PRICE.ply, i = T <= P[1][0] ? 1 : 2, ply = P[i - 1][1] + (T - P[i - 1][0]) / (P[i][0] - P[i - 1][0]) * (P[i][1] - P[i - 1][1]), len = R => R.reduce((s, p, i) => { const q = R[(i + 1) % R.length]; return s + hypot(q[0] - p[0], q[1] - p[1]); }, 0), ln = p => len(p.ring) + (p.holes || []).reduce((s, h) => s + len(h), 0);
+  const n = r.plates.length, N = r.pieces.length, m = (r.one ? ln(r.one) * N : r.pieces.reduce((s, p) => s + ln(p), 0)) / 1000, cncH = m * ceil(T / 6) / PRICE.feed / 60 + n * PRICE.sheetMin / 60, workH = (N * PRICE.pieceMin + r.joints * PRICE.jointMin) / 60 + PRICE.setupH;
+  const rows = [['합판', n * ply], ['CNC 가공', cncH * PRICE.cnc], ...PRICE.misc], self = rows.reduce((s, v) => s + v[1], 0) * (1 + PRICE.spare), work = workH * PRICE.wage * (1 + PRICE.spare); return { n, N, m, ply, cncH, workH, kg: r.area * T * 6.8e-7, rows, self, work, all: self + work };
+}
+// 지나갈 자리: 단면 점 [y, z] 들에서 가운데 90 cm 의 머리 높이와 높이 1.8 m 아래 통로 폭
+export const clear = P => { const q = P.filter(p => p[1] < 1800); return { head: min(...P.filter(p => abs(p[0]) < 450).map(p => p[1])), wide: min(...q.filter(p => p[0] > 0).map(p => p[0])) - max(...q.filter(p => p[0] < 0).map(p => p[0])) }; };
+// 1:1 끼움 시험편: 같은 두께의 자투리 두 장을 겹쳐 폭이 다른 홈 5개에 꽂아 봄
+export function coupon(T, H, r) { const c = [0, .3, .6, .9, 1.2], g = 6 * T, w0 = c.length * (2 * T + g) + g, ring = [[0, 0], [w0, 0], [w0, H]]; let x = w0; for (const v of [...c].reverse()) { x -= g; const w = 2 * T + v; ring.push([x, H], ...bone([x, H / 2], [x - w, H / 2], [0, -1], r), [x - w, H]); x = x - w - (2 * T - w) * 0; } ring.push([0, H]);
+  const at = (ring, id, py) => { const X = ring.map(p => p[0]), Y = ring.map(p => p[1]); return { ring, id, a: 0, x0: 0, y0: 0, px: 10, py, w: max(...X), h: max(...Y) }; }, bar = [[0, 0], [w0, 0], [w0, H / 2], [0, H / 2]]; return [at(ring, 'SLOT ' + c.map(v => '+' + v).join(' '), 10), at(bar, 'TAB 1', H + 20), at(bar, 'TAB 2', 1.5 * H + 30)]; }
 export const onPlate = p => ([x, y]) => { const [a, b] = rot([x, y], p.a); return [a - p.x0 + p.px, b - p.y0 + p.py]; };
 export function stl(T) { const b = new ArrayBuffer(84 + T.length * 50), v = new DataView(b); v.setUint32(80, T.length, true); T.forEach((t, i) => { const [a, p, q] = t, n = unit(cross(add(p, a, -1), add(q, a, -1))); [...n, ...a, ...p, ...q].forEach((f, j) => v.setFloat32(84 + i * 50 + j * 4, f, true)); }); return new Uint8Array(b); }
-export function dxf(list) { let s = '0\nSECTION\n2\nENTITIES\n'; const v = (c, x) => `${c}\n${x}\n`; for (const p of list) { const f = onPlate(p), n = (q) => q.toFixed(3); for (const r of [p.ring, ...(p.holes || [])]) { s += v(0, 'POLYLINE') + v(8, 'CUT') + v(66, 1) + v(70, 1); for (const q of r) { const [x, y] = f(q); s += v(0, 'VERTEX') + v(8, 'CUT') + v(10, n(x)) + v(20, n(y)); } s += v(0, 'SEQEND') + v(8, 'CUT'); } s += v(0, 'TEXT') + v(8, 'NO_CUT_TEXT') + v(10, n(p.px + p.w / 2)) + v(20, n(p.py + p.h / 2)) + v(40, 14) + v(1, p.id); } return s + '0\nENDSEC\n0\nEOF\n'; }
+export function dxf(list) { let s = '0\nSECTION\n2\nHEADER\n9\n$INSUNITS\n70\n4\n0\nENDSEC\n0\nSECTION\n2\nENTITIES\n';   /* 단위 mm */ const v = (c, x) => `${c}\n${x}\n`; for (const p of list) { const f = onPlate(p), n = (q) => q.toFixed(3); for (const r of [p.ring, ...(p.holes || [])]) { s += v(0, 'POLYLINE') + v(8, 'CUT') + v(66, 1) + v(70, 1); for (const q of r) { const [x, y] = f(q); s += v(0, 'VERTEX') + v(8, 'CUT') + v(10, n(x)) + v(20, n(y)); } s += v(0, 'SEQEND') + v(8, 'CUT'); } s += v(0, 'TEXT') + v(8, 'NO_CUT_TEXT') + v(10, n(p.px + p.w / 2)) + v(20, n(p.py + p.h / 2)) + v(40, 14) + v(1, p.id); } return s + '0\nENDSEC\n0\nEOF\n'; }
 const CRC = Array.from({ length: 256 }, (_, n) => { for (let i = 0; i < 8; i++) n = n & 1 ? 0xedb88320 ^ n >>> 1 : n >>> 1; return n >>> 0; });
 export function zip(files) {                               // 압축 없이 묶기만
   const te = new TextEncoder(), out = [], dir = []; let off = 0, dl = 0;

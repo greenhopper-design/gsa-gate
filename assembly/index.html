@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>게이트 조립 편집기</title>
-<meta name="description" content="점을 끌어 게이트 모양을 고치면 조각, 홈, 출력판이 함께 바뀌는 편집기. 조립 방식 다섯 가지.">
+<meta name="description" content="점을 끌어 게이트 모양을 고치면 조각, 홈, 자르는 도면이 함께 바뀌는 실물 1:1 편집기. 조립 방식 다섯 가지.">
 <link rel="icon" href="data:,">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=swap" rel="stylesheet">
@@ -17,18 +17,18 @@ button,select,input[type=number]{font:inherit;min-height:44px;border:1.5px solid
 button{font-weight:600;cursor:pointer} button:hover{background:var(--soft)} button[aria-pressed=true]{background:var(--ink);color:#fff} button:disabled{opacity:.4;cursor:default}
 input[type=number]{width:6.2em;padding:0 8px} input[type=range]{width:100%;accent-color:var(--ink);min-height:28px}
 :focus-visible{outline:3px solid #e8502a;outline-offset:2px}
-.app{display:grid;grid-template-columns:minmax(0,1fr) 380px;height:100dvh}
+.app{display:grid;grid-template-columns:minmax(0,1fr) 360px;height:calc(100dvh - 61px)}
 #view{position:relative;min-height:0;background:#dfe2e5;overflow:hidden} #view canvas{display:block;width:100%;height:100%;touch-action:none}
 .bar{position:absolute;left:12px;right:12px;display:flex;flex-wrap:wrap;gap:8px;align-items:center;pointer-events:none} .bar>*{pointer-events:auto}
 #top{top:12px} #bot{bottom:12px;background:#fff;border-radius:8px;padding:8px 14px} #bot label{flex:1;display:flex;gap:12px;align-items:center;white-space:nowrap}
 #msg{position:absolute;left:12px;top:68px;background:var(--bad);color:#fff;padding:8px 14px;border-radius:6px;max-width:min(90%,34em)}
 aside{overflow:auto;border-left:1px solid var(--line);padding:18px var(--pad) 40px;display:grid;gap:22px;align-content:start}
-.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .mute{color:var(--mute);font-size:14px} section{display:grid;gap:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .mute{color:var(--mute);font-size:14px} summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px} summary::after{content:'+';font-weight:400;font-size:20px} details[open]>summary::after{content:'−'} aside details{border-top:1px solid var(--line)} aside details[open]{padding-bottom:14px} details>.row+.row{margin-top:10px} #chks{margin-left:auto;font-weight:400} #sum{margin:0;display:grid;grid-template-columns:repeat(3,auto);gap:12px;justify-content:space-between} #sum dt{font-size:14px;color:var(--mute)} #sum dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
 .ways{display:grid;gap:6px} .ways button{text-align:left;padding:8px 14px;line-height:1.35} .ways small{display:block;font-weight:400;font-size:13px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px} .sl input{grid-column:1/-1} .sl b{font-variant-numeric:tabular-nums}
 #chk{list-style:none;padding:0;display:grid;gap:4px;font-size:14px} #chk li{padding-left:1.5em;text-indent:-1.5em} #chk li.x{color:var(--bad);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums} td,th{padding:5px 0;border-bottom:1px solid var(--line);text-align:left} td:last-child{text-align:right;font-weight:600}
-#sheets{padding:28px var(--pad) 56px;display:grid;gap:18px;border-top:1px solid var(--line)}
+#sheets{padding:8px var(--pad);border-top:1px solid var(--line)} #sheets[open]{padding-bottom:48px} #sheets>div{margin-top:18px}
 .pls{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:20px} .pls figure{margin:0} .pls svg{width:100%;height:auto;display:block;border:1px solid var(--line);background:#fafbfb} figcaption{font-size:14px;color:var(--mute)}
 .pls path{fill:#e9d7b4;stroke:#23262a;stroke-width:1;vector-effect:non-scaling-stroke;fill-rule:evenodd} .pls path[data-i]{cursor:pointer} .pls path[data-i]:hover,.pls path.on{fill:#e8502a} text{font-family:inherit;pointer-events:none}
 #one{display:grid;grid-template-columns:minmax(0,420px) minmax(0,1fr);gap:24px;align-items:center} #one svg{width:100%;height:auto;max-height:340px} #one path{fill:#e9d7b4;stroke:#23262a;stroke-width:1.5;vector-effect:non-scaling-stroke;fill-rule:evenodd}
@@ -42,29 +42,31 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
   <main id="view" aria-label="게이트 3D">
     <div class="bar" id="top">
       <button data-view="hall">복도에서</button><button data-view="front">정면</button><button data-view="side">옆</button><button data-view="top">위</button>
-      <button id="school" aria-pressed="true">학교 보기</button><button id="pts" aria-pressed="true">점 보기</button>
+      <button id="pts" aria-pressed="true">점 보기</button>
     </div>
     <p id="msg" role="alert" hidden></p>
     <div class="bar" id="bot"><label for="asm">조립 순서 <input type="range" id="asm" min="0" max="1000" value="1000"></label><button id="play">재생</button></div>
   </main>
   <aside>
-    <div><h1>게이트 조립 편집기</h1><p class="mute">주황 점을 끌면 모양이 바뀌고, 조각과 홈과 출력판도 함께 바뀌어요.</p><p class="row" style="gap:4px 14px;margin-top:6px"><a href="../" target="_top">발표 자료</a><a href="../model/" target="_top">5층 3D</a><a href="../pieces/" target="_top">조각표</a></p></div>
-    <section><h2>조립 방식</h2><div class="ways" id="ways" role="group" aria-label="조립 방식"></div></section>
-    <section><h2>크기</h2><div class="row" id="size" role="group" aria-label="크기"><button data-s="m">모형 1:8 (P1S)</button><button data-s="r">실물</button></div><div id="sl" style="display:grid;gap:10px"></div></section>
-    <section><h2>고른 점</h2>
+    <div><h1>게이트 조립 편집기</h1><p class="mute">실물 1:1. 주황 점을 끌면 모양, 조각, 비용이 함께 바뀌어요.</p><p class="row" style="gap:4px 14px;margin-top:6px"><a href="../" target="_top">발표 자료</a><a href="../model/" target="_top">5층 3D</a></p></div>
+    <dl id="sum" aria-live="polite"></dl>
+    <div class="row" id="dl"></div>
+    <div class="row"><button id="undo">되돌리기</button><button id="redo">다시</button><button id="reset">처음 모양</button></div>
+    <div>
+    <details><summary>치수</summary><div id="sl" style="display:grid;gap:10px"></div></details>
+    <details><summary>점을 숫자로 옮기기</summary>
       <div class="row"><select id="sel" aria-label="점 고르기"></select><label>옆 <input type="number" id="py" step="10"></label><label>위 <input type="number" id="pz" step="10"></label></div>
-      <div class="row"><label><input type="checkbox" id="lr" checked> 좌우 대칭</label><label><input type="checkbox" id="fb"> 앞뒤 대칭</label></div>
-      <div class="row"><button id="undo">되돌리기</button><button id="redo">다시</button><button id="reset">처음 모양</button></div>
-      <div class="row"><button id="save">모양 저장</button><button id="load">모양 열기</button><input type="file" id="file" accept=".json" hidden></div>
-    </section>
-    <section><h2>조립 검사</h2><ul id="chk" aria-live="polite"></ul></section>
-    <section><h2>수량과 재료비</h2><table><tbody id="qty"></tbody></table><p class="mute" id="qn"></p></section>
-    <section><h2>파일</h2><div class="row" id="dl"></div></section>
-    <section><h2>끼우는 순서</h2><ol id="how" style="padding-left:1.3em"></ol></section>
+      <div class="row"><label><input type="checkbox" id="lr" checked> 좌우 대칭</label><label><input type="checkbox" id="fb"> 앞뒤 대칭</label></div></details>
+    <details id="chkd"><summary>조립 검사 <b id="chks"></b></summary><ul id="chk"></ul></details>
+    <details><summary>비용 자세히</summary><table><tbody id="qty"></tbody></table><p class="mute" id="qn"></p></details>
+    <details><summary>끼우는 순서</summary><ol id="how" style="padding-left:1.3em"></ol></details>
+    <details id="wayd"><summary>다른 조립 방식</summary><div class="ways" id="ways" role="group" aria-label="조립 방식"></div></details>
+    <details><summary>모양 저장하고 열기</summary><div class="row"><button id="save">모양 저장</button><button id="load">모양 열기</button><input type="file" id="file" accept=".json" hidden></div></details>
+    </div>
+    <p class="mute">하중은 처음 모양으로 단순하게 계산한 어림이에요. 세우기 전에 학교 허가와 구조·방염 확인을 받아야 해요.</p>
   </aside>
 </div>
-<div id="sheets"><h2 id="sh-t"></h2><div id="one"></div><div class="pls" id="pls"></div><div id="ext"></div>
-<p class="mute">치수는 mm. 끼워지는지와 겹치는지만 계산했고, 무게와 하중은 계산하지 않았어요. 실물은 넘어지지 않게 고정하는 방법을 따로 정해야 해요.</p></div>
+<details id="sheets"><summary id="sh-t"></summary><div id="one"></div><div class="pls" id="pls"></div><div id="ext"></div></details>
 <script type="module">
 import * as THREE from 'three';
 import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
@@ -76,23 +78,23 @@ const G = (x, y, z) => [(x + A.x) / 1000, z / 1000, -(y + A.y) / 1000];   // 게
 
 /* ---------- 조립 방식 ---------- */
 const TC = [['T', '판 두께', 'mm', [1.2, 3, .2, 1.6], [6, 18, 1, 9]], ['c', '홈 여유', 'mm', [.1, .6, .05, .25], [.2, 1.5, .1, .6]]];
-const latS = (a, wr, band, loose, yaw) => [['a', '부품 길이 (실물)', 'mm', [300, 520, 10, a]], ['wr', '부품 폭 비율', '', [.34, .56, .01, wr]], ['band', '게이트 두께 (실물)', 'mm', [260, 640, 20, band]], ['loose', '성글게', '%', [0, 45, 5, loose]], ['yaw', '돌리기', '°', [0, 45, 5, yaw]], ...TC];
+const latS = (a, wr, band, loose, yaw) => [['a', '부품 길이', 'mm', [300, 520, 10, a]], ['wr', '부품 폭 비율', '', [.34, .56, .01, wr]], ['band', '게이트 두께', 'mm', [260, 640, 20, band]], ['loose', '성글게', '%', [0, 45, 5, loose]], ['yaw', '돌리기', '°', [0, 45, 5, yaw]], ...TC];
 const WAY = {
+  waffle: { n: '직각 와플', d: '1:1 추천. 아치 8개와 가로판 17줄이 직각으로 물려요.', D: 190, o: { bit: 3.1, seg: 5 }, v: 1, f: C.waffle, s: [['ribs', '세로판 수', '', [5, 13, 1, 8]], ['lines', '가로판 수', '', [11, 25, 1, 17]], ['H', '판 폭', 'mm', [120, 200, 5, 160]], ['T', '판 두께', 'mm', [1.2, 3, .2, 2], [8, 18, .1, 12]], ['c', '홈 여유', 'mm', [.1, .6, .05, .3], [.2, 1.5, .1, .6]]],
+    how: ['두 겹 아치를 바닥에 눕혀 맞대고 나사로 붙여요. 두 겹의 이음 자리는 서로 어긋나 있어요.', '아치 8개를 하나씩 일으켜 세우고, 임시 각목으로 잡아요.', '가로판을 복도 끝에서 벽 틈으로 넣어 바깥쪽 홈에 끼워요. 아래에서 위로 올라가요.', '맨 아래를 바닥판에 고정하고, 임시 각목을 빼요.'] },
   cloth: { n: '당긴 천', d: '사진 1. 막대 뼈대에 별 모양 천을 당겨 걸어요.', D: 80, v: 1, f: C.nodes, s: [['nx', '가로 칸', '', [3, 7, 1, 5]], ['rows', '아치 칸', '', [10, 22, 2, 16]], ['d', '막대 굵기', 'mm', [2, 5, .5, 3], [8, 20, 1, 12]], ['c', '홈 여유', 'mm', [.3, 1, .1, .5], [1, 3, .2, 2]], ['tight', '천 줄여 재단', '%', [3, 15, 1, 7]], ['sag', '천이 파인 정도', '', [.2, .6, .02, .32]]],
     how: ['번호가 적힌 이음새를 P1S로 뽑고, 막대를 표의 길이로 잘라요.', '발부터 위로, 막대를 바깥쪽에서 홈에 눌러 끼우고 케이블타이로 묶어요.', '별 천의 끝을 이웃 이음새 번호에 맞춰 당겨 걸고, 가운데를 묶어요.'] },
   stagger: { n: '어긋난 판', d: '사진 2. 길쭉한 판을 엇갈리게 끼워 비늘처럼 세워요.', D: 170, v: 0, f: C.stagger, s: [['cols', '줄 수', '', [11, 19, 2, 15]], ['rows', '아치 단 수', '', [8, 18, 1, 11]], ['phi', '판을 튼 각도', '°', [30, 50, 1, 42]], ['wide', '판이 튀어나온 정도', '', [1.4, 1.95, .05, 1.85]], ['slit', '위아래 틈', '%', [4, 30, 2, 16]], ...TC],
     how: ['게이트를 옆으로 눕힌 자세로, 왼쪽 발의 판부터 차례로 놓아요.', '다음 단의 판을 아래 두 판의 홈에 한 번에 밀어 넣어요. 한 판의 두 홈은 나란해요.', '반대쪽 발까지 다 끼우면 일으켜 세워요. 실물은 여러 명이 필요해요.'] },
   slot: { n: '홈 판 쌓기', d: '사진 3. 똑같은 네모 판 한 종류를 세 방향으로 끼워요.', D: 230, v: 1, f: C.lattice, o: { style: 'slot' }, s: latS(400, .45, 420, 0, 0) },
   curl: { n: '곡선 조각', d: '사진 4. 똑같은 물결 조각 한 종류를 세 방향으로 끼워요.', D: 230, v: 1, f: C.lattice, o: { style: 'curl' }, s: latS(400, .45, 540, 5, 30) },
-  waffle: { n: '직각 와플', d: '세로판과 가로판이 늘 직각으로 만나서 가장 튼튼하고 자르기 쉬워요.', D: 110, v: 1, f: C.waffle, s: [['ribs', '세로판 수', '', [5, 13, 1, 9]], ['lines', '가로판 수', '', [11, 25, 1, 19]], ['H', '판 폭 (실물)', 'mm', [120, 200, 5, 160]], ['T', '판 두께', 'mm', [1.2, 3, .2, 2], [6, 18, 1, 9]], ['c', '홈 여유', 'mm', [.1, .6, .05, .3], [.2, 1.5, .1, .6]]],
-    how: ['아치 모양 세로판을 두 겹씩 세워요. 이음 자리는 서로 어긋나 있어요.', '가로판을 바깥쪽에서 홈에 똑바로 밀어 넣어요. 아래에서 위로 올라가요.', '모든 홈이 직각이라 레이저나 3축 CNC로 그대로 자를 수 있어요.'] },
 };
 WAY.slot.how = WAY.curl.how = ['같은 부품을 필요한 수만큼 뽑거나 잘라요.', '가로 한 줄을 먼저 끼우고, 그 위로 줄을 쌓아 아치 한 겹을 만들어요.', '아치 한 겹씩 복도 방향으로 밀어 붙여요. 겹끼리는 한 방향으로만 끼워져요.'];
 const def = () => { const p = {}; for (const w in WAY) { p[w] = { m: {}, r: {} }; for (const [k, , , a, b] of WAY[w].s) { p[w].m[k] = a[3]; p[w].r[k] = (b || a)[3]; } } return p; };
-const S = { way: 'cloth', size: 'm', disp: C.zeroDisp(), par: def() };
+const S = { way: 'waffle', size: 'r', disp: C.zeroDisp(), par: def() };
 const okDisp = d => Array.isArray(d) && d.length === C.NU && d.every(r => Array.isArray(r) && r.length === C.NS && r.every(p => Array.isArray(p) && p.length === 2 && p.every(v => Number.isFinite(v) && Math.abs(v) < 4000)));
-function adopt(j) { if (!j || !WAY[j.way] || !['m', 'r'].includes(j.size) || !okDisp(j.disp)) return false; S.way = j.way; S.size = j.size; S.disp = j.disp; for (const w in WAY) for (const z of ['m', 'r']) for (const [k, , , a, b] of WAY[w].s) { const v = j.par?.[w]?.[z]?.[k], r = z === 'r' && b || a; if (Number.isFinite(v)) S.par[w][z][k] = Math.min(r[1], Math.max(r[0], v)); } return true; }
-try { adopt(JSON.parse(localStorage.getItem('gate-editor'))); } catch { /* 저장된 모양이 없거나 깨짐 → 처음 모양 */ }
+function adopt(j) { if (!j || !WAY[j.way] || !okDisp(j.disp)) return false; S.way = j.way; S.disp = j.disp; for (const w in WAY) for (const z of ['m', 'r']) for (const [k, , , a, b] of WAY[w].s) { const v = j.par?.[w]?.[z]?.[k], r = z === 'r' && b || a; if (Number.isFinite(v)) S.par[w][z][k] = Math.min(r[1], Math.max(r[0], v)); } return true; }
+try { adopt(JSON.parse(localStorage.getItem('gate-editor-1to1'))); } catch { /* 저장된 모양이 없거나 깨짐 → 처음 모양 */ }
 const q = new URLSearchParams(location.search).get('way'); if (WAY[q]) S.way = q;
 
 /* ---------- 3D ---------- */
@@ -100,18 +102,18 @@ const view = $('view'), scene = new THREE.Scene(), ren = new THREE.WebGLRenderer
 scene.background = new THREE.Color('#dfe2e5'); ren.setPixelRatio(Math.min(devicePixelRatio, 2)); ren.shadowMap.enabled = true; ren.shadowMap.type = THREE.PCFSoftShadowMap; view.prepend(ren.domElement); ctl.zoomToCursor = true; ctl.minDistance = .25; ctl.maxDistance = 40;
 scene.add(new THREE.HemisphereLight('#ffffff', '#b9b4aa', 1.7)); const sun = new THREE.DirectionalLight('#fff4e2', 2.6), mid = new THREE.Vector3(...G(C.L / 2, 0, 1200)); sun.position.copy(mid).add(new THREE.Vector3(3.2, 6, 2.4)); sun.target.position.copy(mid); sun.castShadow = true; sun.shadow.mapSize.set(2048, 2048); sun.shadow.bias = -.0005; sun.shadow.normalBias = .01; Object.assign(sun.shadow.camera, { left: -3.5, right: 3.5, top: 3.5, bottom: -3.5, near: .5, far: 14 }); scene.add(sun, sun.target);
 const pad = new THREE.Mesh(new THREE.PlaneGeometry(12, 12), new THREE.MeshStandardMaterial({ color: '#e7e7e5', roughness: .9 })); pad.rotation.x = -Math.PI / 2; pad.position.set(mid.x, -.004, mid.z); pad.receiveShadow = true; scene.add(pad);
-let school = null, wantSchool = true; const showSchool = () => { if (school) for (const [k, g] of Object.entries(school)) g.visible = wantSchool || k === 'floor'; $('school').setAttribute('aria-pressed', wantSchool); draw(); };
-loadSchool(THREE, '../model/school.json').then(r => { school = r.groups; for (const [k, g] of Object.entries(school)) { g.traverse(o => { o.castShadow = false; }); if (k !== 'out' && k !== 'sign') scene.add(g); } pad.visible = false; showSchool(); }).catch(() => { $('school').disabled = true; });
+let school = null, wantSchool = true; const showSchool = () => { if (school) for (const [k, g] of Object.entries(school)) g.visible = wantSchool || k === 'floor'; draw(); };
+loadSchool(THREE, '../model/school.json').then(r => { school = r.groups; for (const [k, g] of Object.entries(school)) { g.traverse(o => { o.castShadow = false; }); if (k !== 'out' && k !== 'sign') scene.add(g); } pad.visible = false; showSchool(); }).catch(e => console.error(e));
 let queued = false; function draw() { if (!queued) { queued = true; requestAnimationFrame(() => { queued = false; ren.render(scene, cam); }); } } ctl.addEventListener('change', draw);
 new ResizeObserver(() => { const w = view.clientWidth, h = view.clientHeight; if (!w || !h) return; ren.setSize(w, h, false); cam.aspect = w / h; cam.updateProjectionMatrix(); draw(); }).observe(view);
 const VIEW = { hall: [5700, -250, 1500, 1], front: [6300, 0, 1250, 0], side: [1200, -6500, 1400, 0], top: [1199, 0, 8200, 0] };
 function look(n) { const [x, y, z, s] = VIEW[n]; cam.position.set(...G(x, y, z)); ctl.target.set(...G(C.L / 2, 0, n === 'top' ? 0 : 1200)); wantSchool = !!s; ctl.update(); showSchool(); }
-document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => look(b.dataset.view)); $('school').onclick = () => { wantSchool = !wantSchool; showSchool(); };
+document.querySelectorAll('[data-view]').forEach(b => b.onclick = () => look(b.dataset.view));
 
 const tri = (r, h = []) => THREE.ShapeUtils.triangulateShape(r.map(p => new THREE.Vector2(...p)), h.map(a => a.map(p => new THREE.Vector2(...p))));
 const M = (c, o = {}) => new THREE.MeshStandardMaterial({ color: c, roughness: .75, ...o }), MAT = { stagger: [M('#e4e2dc'), M('#2b2b2b')], slot: [M('#dcc191'), M('#241f1b')], curl: [M('#d9b67c'), M('#7a4a22')], waffle: [M('#dcc191'), M('#8a6a3c')], cloth: M('#f3f1ea', { side: THREE.DoubleSide, transparent: true, opacity: .86, roughness: .9 }), stick: M('#3c3f43'), node: M('#1f2124'), on: M('#e8502a') };
 const gate = new THREE.Group(), dots = new THREE.Group(); scene.add(gate, dots); let R = null, items = [];   // items = 끼우는 순서대로 { o: Mesh | [InstancedMesh, i], dir, base }
-const K = () => S.size === 'm' ? .125 : 1, opts = fast => ({ k: K(), D: WAY[S.way].D, bed: S.size === 'm' || S.way === 'cloth' ? [240, 240] : [2400, 1200], fast, ...WAY[S.way].o, ...S.par[S.way][S.size] });
+const K = () => S.size === 'm' ? .125 : 1, opts = fast => ({ k: K(), D: WAY[S.way].D, bed: S.size === 'm' || S.way === 'cloth' ? [240, 240] : [2400, 1200], gap: S.way === 'cloth' ? 4 : 10, fast, ...WAY[S.way].o, ...S.par[S.way][S.size] });
 function geoOf(T, at) { const p = new Float32Array(T.length * 9), k = K(); let i = 0; for (const t of T) for (const v of t) { const w = at(v); const g = G(w[0] / k, w[1] / k, w[2] / k); p[i++] = g[0]; p[i++] = g[1]; p[i++] = g[2]; } const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.BufferAttribute(p, 3)); g.computeVertexNormals(); return g; }
 function solid(ring, T, at, mats) { const t = C.extrude(ring, T, tri), caps = 3 * (t.length - ring.length * 2), g = geoOf(t, at); g.addGroup(0, caps, 0); g.addGroup(caps, t.length * 3 - caps, 1); return new THREE.Mesh(g, mats); }
 const V3 = d => new THREE.Vector3(d[0], d[2], -d[1]);
@@ -167,35 +169,44 @@ const save = (name, data, type = 'application/octet-stream') => { const a = docu
 function plateStl(L) { const o = []; for (const p of L) { const f = C.onPlate(p); if (S.way === 'cloth') { const t = C.nodeParts(p.n, R).flat(), z0 = t.reduce((s, a) => Math.min(s, a[0][2], a[1][2], a[2][2]), 1e9); for (const a of t) o.push(a.map(v => [...f(v), v[2] - z0])); } else for (const a of C.extrude(p.ring, R.T, tri, p.holes)) o.push(a.map(v => [...f(v), v[2]])); } return C.stl(o); }
 const nm = () => `게이트_${WAY[S.way].n.replace(/ /g, '')}_${S.size === 'm' ? '1-8' : '실물'}`, cellPlates = () => { let x = 0; return R.cells.map(c => { const X = c.ring.map(v => v[0]), Y = c.ring.map(v => v[1]), x0 = Math.min(...X), p = { ring: c.ring, id: c.id, a: 0, x0, y0: Math.min(...Y), px: x, py: 0, w: Math.max(...X) - x0, h: Math.max(...Y) - Math.min(...Y) }; x += p.w + 10; return p; }); };
 const stickCsv = () => '\ufeff막대,길이 mm,이음새 1,이음새 2\n' + R.es.map(e => [e.id, e.cut.toFixed(1), R.ns[e.a].id, R.ns[e.b].id].join()).join('\n');
-const DL = { stl: ['출력판 STL', () => save(nm() + '_STL.zip', C.zip(plateList().map((L, i) => [`plate_${i + 1}.stl`, plateStl(L)])))], dxf: ['자르는 도면 DXF', () => save(nm() + '_DXF.zip', C.zip(plateList().map((L, i) => [`sheet_${i + 1}.dxf`, C.dxf(L)])))], cloth: ['천 재단 DXF', () => save(nm() + '_천.dxf', C.dxf(cellPlates()))], csv: ['막대 길이표 CSV', () => save(nm() + '_막대.csv', stickCsv(), 'text/csv')] };
+const DL = { stl: ['출력판 STL', () => save(nm() + '_STL.zip', C.zip(plateList().map((L, i) => [`plate_${i + 1}.stl`, plateStl(L)])))], dxf: ['자르는 도면 DXF', () => save(nm() + '_DXF.zip', C.zip([['0_먼저_시험편.dxf', C.dxf(C.coupon(R.T, 160, 3.1))], ...plateList().map((L, i) => [`sheet_${String(i + 1).padStart(2, '0')}.dxf`, C.dxf(L)])]))], cloth: ['천 재단 DXF', () => save(nm() + '_천.dxf', C.dxf(cellPlates()))], csv: ['막대 길이표 CSV', () => save(nm() + '_막대.csv', stickCsv(), 'text/csv')] };
 
 /* ---------- 다시 계산 ---------- */
-const COST = { pla: 28, gph: 22, ply: 47000, stick: 1910 };            // 원/g, g/h, 원/장(9T 자작 1220×2440, 앞 견적과 같은 단가), 원/1 m 막대
+const COST = { pla: 28, gph: 22, stick: 1910 };                       // 천 방식만: 원/g, g/h, 원/1 m 막대. 합판 단가는 core.js PRICE
+const LOAD = {                                                        // struct_check.py 결과 (처음 모양 · 자중, 옆·복도 방향 50 kg, 꼭대기 30 kg)
+  waffle: [1, '12 mm로 계산: 50 kg으로 밀어도 1 cm쯤 움직이고, 힘은 한도의 절반쯤이에요.'], stagger: [0, '힘은 버티지만, 눕혀 조립한 뒤 세워야 해서 천장 2.5 m 복도에서는 못 일으켜요.'], slot: [0, '이음이 벌어져서 끼우기만 하면 안 돼요. 이음마다 묶어야 해요.'],
+  curl: [0, '12 mm도 옆에서 밀면 한도를 넘어요.'], cloth: [0, '막대가 약해요. 50 kg으로 밀면 14 cm 넘게 휘어요.'] };
+function section() {                                                  // 통로를 재는 단면 점 [y, z]
+  if (S.way === 'waffle') return R.pieces.filter(p => p.kind === 'R').flatMap(p => p.ring); if (S.way === 'cloth') return R.ns.map(n => [n.P[1], n.P[2]]);
+  const at = (p, a, b) => [1, 2].map(i => p.P[i] + p.U[i] * a + p.V[i] * b); return R.pieces.flatMap(p => S.way === 'stagger' ? p.ring.map(v => at(p, ...v)) : [1, -1].flatMap(a => [1, -1].map(b => at(p, a * R.one.ext, b * R.one.wmax))));
+}
+function checks() { const c = C.clear(section()), h = Math.round(c.head / 10) / 100, w = Math.round(c.wide / 10) / 100; return [[h >= 2, `가운데 머리 높이 ${h.toFixed(2)} m` + (h >= 2 ? '' : '. 사람이 부딪혀요. 2 m는 넘어야 해요.')], [w >= 1.5, `통로 폭 ${w.toFixed(2)} m (높이 1.8 m까지)` + (w >= 1.5 ? '' : '. 1.5 m보다 좁아요.')], LOAD[S.way], ...R.issues]; }
 function numbers() {
-  const rows = [], real = S.size === 'r', T = R.T, add = (a, b) => rows.push([a, b]); let won0 = 0, note = '';
-  if (S.way === 'cloth') { const g = R.vol / 1000 * 1.24, len = R.es.reduce((s, e) => s + e.cut, 0) / 1000, st = C.sticks(R.es, 1000), n = Array.isArray(st) ? st.length : Math.ceil(len * 1.12), cl = R.cells.reduce((s, c) => s + c.area, 0) / 1e6; add('이음새 (P1S)', `${R.ns.length}개 · ${R.plates.length}판`); add('출력 시간', `약 ${Math.round(g / COST.gph + R.plates.length * .2)}시간`); add('막대', `${R.es.length}개 · 1 m짜리 ${n}개`); add('별 천', `${R.cells.length}장 · ${cl < .1 ? (cl * 1e4).toFixed(0) + ' cm²' : cl.toFixed(1) + ' m²'}`); won0 = g * COST.pla + n * COST.stick; note = '천 값은 빠졌어요. 신축성 있는 천이어야 하고, 어떤 천을 쓸지는 정하지 않았어요.'; }
-  else { const n = R.plates.length, N = R.pieces.length; add('조각', isLat() ? `${N}개 (한 종류)` : `${N}개`); add('끼우는 곳', `${R.joints}곳`); if (real) { add('합판 1220×2440', `${n}장`); add('무게', `약 ${Math.round(R.area * T * 6e-7)} kg`); won0 = n * COST.ply * T / 9; note = '합판값만 넣었고, 자르는 값은 빠졌어요. 9 mm 자작합판 한 장을 4만 7천 원으로 봤어요.'; } else { const g = R.area * T * 1.24e-3; add('P1S 출력판', `${n}판`); add('출력 시간', `약 ${Math.round(g / COST.gph + n * .2)}시간`); won0 = g * COST.pla; } }
-  add('재료비', '약 ' + won(won0)); $('qty').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('qn').textContent = note;
+  const rows = [], add = (a, b) => rows.push([a, b]); let note = '';
+  if (S.way === 'cloth') { const g = R.vol / 1000 * 1.24, n = C.sticks(R.es, 1000).length, cl = R.cells.reduce((s, c) => s + c.area, 0) / 1e6; add('이음새 (P1S)', `${R.ns.length}개 · ${R.plates.length}판`); add('출력 시간', `약 ${Math.round(g / COST.gph + R.plates.length * .2)}시간`); add('막대', `${R.es.length}개 · 1 m짜리 ${n}개`); add('별 천', `${R.cells.length}장 · ${cl.toFixed(1)} m²`); add('재료비', '약 ' + won(g * COST.pla + n * COST.stick)); note = '천 값과 인건비는 빠졌어요.'; }
+  else { const c = C.cost(R), w = v => `${Math.round(v / 1e4)}만 원`; add('조각', `${c.N}개` + (isLat() ? ' (한 종류)' : '')); add('끼우는 곳', `${R.joints}곳`); add('합판 1220×2440', `${c.n}장`); add('무게', `약 ${Math.round(c.kg)} kg`); add('자르는 길이', `${Math.round(c.m)} m · CNC 약 ${Math.round(c.cncH)}시간`); add('조립', `모두 합쳐 약 ${Math.round(c.workH)}시간`); for (const [k, v] of c.rows) add(k, w(v)); add('직접 조립하면 (예비비 10%)', w(c.self)); add('인건비까지', w(c.all)); note = '합판 단가는 인터넷 표시가, CNC는 시간당 4만 원으로 본 어림이에요. 주문 전에 견적을 받으세요.'; }
+  $('sum').innerHTML = (S.way === 'cloth' ? [['이음새', `${R.ns.length}개`], ['막대', `${R.es.length}개`], ['재료비', rows.at(-1)[1].replace('약 ', '')]] : [['조각', `${R.pieces.length}개`], ['합판', `${R.plates.length}장`], ['직접 조립하면', rows.at(-2)[1]]]).map(([a, b]) => `<div><dt>${a}</dt><dd>${b}</dd></div>`).join('');
+  $('qty').innerHTML = rows.map(r => `<tr><td>${r[0]}</td><td>${r[1]}</td></tr>`).join(''); $('qn').textContent = note;
 }
 function sheets() {
-  const L = plateList(), bed = opts().bed; $('sh-t').textContent = isLat() ? '부품 한 종류' : S.way === 'cloth' ? '이음새 출력판 (번호는 3D의 이음새 번호)' : '조각 배치 (조각을 누르면 짝이 나와요)'; $('pls').innerHTML = L.map((l, i) => plateSvg(l, bed, i + 1)).join('');
+  const L = plateList(), bed = opts().bed; $('sh-t').textContent = isLat() ? '부품 도면 (한 종류)' : S.way === 'cloth' ? `이음새 출력판 ${L.length}장` : `자르는 도면 ${L.length}장 (조각을 누르면 짝이 나와요)`; $('pls').innerHTML = L.map((l, i) => plateSvg(l, bed, i + 1)).join('');
   $('one').innerHTML = isLat() ? pieceSvg(R.one, '모든 자리에 쓰는 부품') : S.way === 'cloth' ? '' : pieceSvg(R.pieces[0], R.pieces[0].id + ' 조각'); $('one').hidden = S.way === 'cloth';
   $('ext').innerHTML = S.way !== 'cloth' ? '' : `<h2>별 천 본 (${R.cells.length}장)</h2><p class="mute">끝에 적힌 번호의 이음새에 걸어요. 당겨지도록 이미 줄여 그렸어요.</p><div class="pls" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))">` + R.cells.map(c => { const X = c.ring.map(v => v[0]), Y = c.ring.map(v => -v[1]), w = Math.max(...X) - Math.min(...X), h = Math.max(...Y) - Math.min(...Y), m = w * .12; return `<figure><svg viewBox="${Math.min(...X) - m} ${Math.min(...Y) - m} ${w + 2 * m} ${h + 2 * m}"><path d="${path(c.ring, v => [v[0], -v[1]])}"/>${c.tips.map(t => `<text x="${t.p[0]}" y="${-t.p[1]}" font-size="${w / 11}" text-anchor="middle" fill="#b3261e">${t.id}</text>`).join('')}</svg><figcaption>${c.id} · 가운데 ${c.c}</figcaption></figure>`; }).join('') + `</div><h2 style="margin-top:22px">막대 자르는 길이</h2><ul class="cut">${R.es.map(e => `<li>${e.id} ${e.cut.toFixed(1)}</li>`).join('')}</ul>`;
 }
 function update(fast) {
   let r; try { r = WAY[S.way].f(S.disp, opts(fast)); } catch (e) { console.error(e); r = { bad: '이 모양은 계산하지 못했어요. 점을 조금 되돌려 주세요.' }; } $('msg').hidden = !r.bad; $('msg').textContent = r.bad || ''; hi = null; placeDots(); if (r.bad) { $('chk').innerHTML = ''; document.querySelectorAll('#dl button').forEach(b => b.disabled = true); return; }
-  R = r; build(); $('chk').innerHTML = R.issues.map(([k, t]) => `<li class="${k ? '' : 'x'}">${k ? '✓' : '✕'} ${t}</li>`).join(''); if (fast) return;
-  numbers(); sheets(); document.querySelectorAll('#dl button').forEach(b => b.disabled = false); try { localStorage.setItem('gate-editor', JSON.stringify(S)); } catch { /* 저장 공간이 막혀 있어도 편집은 됨 */ }
+  R = r; build(); const K0 = checks(), bad = K0.filter(c => !c[0]).length; $('chks').textContent = bad ? `✕ ${bad}개` : '✓ 통과'; $('chks').style.color = bad ? 'var(--bad)' : ''; $('chkd').open ||= !!bad; $('chk').innerHTML = K0.map(([k, t]) => `<li class="${k ? '' : 'x'}">${k ? '✓' : '✕'} ${t}</li>`).join(''); if (fast) return;
+  numbers(); sheets(); document.querySelectorAll('#dl button').forEach(b => b.disabled = false); try { localStorage.setItem('gate-editor-1to1', JSON.stringify(S)); } catch { /* 저장 공간이 막혀 있어도 편집은 됨 */ }
 }
 function panel() {
-  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}<small>${w.d}</small></button>`).join(''); document.querySelectorAll('#size button').forEach(b => b.setAttribute('aria-pressed', b.dataset.s === S.size));
+  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}<small>${w.d}</small></button>`).join(''); 
   const P = S.par[S.way][S.size]; $('sl').innerHTML = WAY[S.way].s.map(([k, n, u, a, b]) => { const r = S.size === 'r' && b || a; return `<label class="sl"><span>${n}</span><b id="v-${k}">${P[k]}${u && ' ' + u}</b><input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${P[k]}"></label>`; }).join('');
   $('how').innerHTML = WAY[S.way].how.map(t => `<li>${t}</li>`).join(''); const f = S.way === 'cloth' ? ['stl', 'cloth', 'csv'] : S.size === 'r' ? ['dxf'] : ['stl', 'dxf']; $('dl').innerHTML = f.map(k => `<button data-d="${k}">${DL[k][0]}</button>`).join('');
 }
-$('ways').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.way = b.dataset.w; panel(); update(); }; $('size').onclick = e => { if (!e.target.dataset.s) return; S.size = e.target.dataset.s; panel(); update(); }; $('dl').onclick = e => DL[e.target.dataset.d]?.[1]();
+$('ways').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.way = b.dataset.w; panel(); update(); }; $('dl').onclick = e => DL[e.target.dataset.d]?.[1]();
 $('sl').oninput = e => { const k = e.target.dataset.k, s = WAY[S.way].s.find(v => v[0] === k); S.par[S.way][S.size][k] = +e.target.value; $('v-' + k).textContent = e.target.value + (s[2] && ' ' + s[2]); update(true); }; $('sl').onchange = () => update();
 $('save').onclick = () => save('게이트_모양.json', JSON.stringify(S), 'application/json'); $('load').onclick = () => $('file').click(); $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j = null; try { j = JSON.parse(await f.text()); } catch { /* 아래에서 알림 */ } const s = snap(); if (adopt(j)) { mark(s); panel(); update(); } else { $('msg').hidden = false; $('msg').textContent = '이 편집기에서 저장한 모양 파일이 아니에요.'; } };
-$('undo').disabled = $('redo').disabled = true; panel(); update(); look('hall');
+$('undo').disabled = $('redo').disabled = true; $('wayd').open = S.way !== 'waffle'; panel(); update(); look('hall');
 window.editor = { S, cam, ctl, dots, draw, look, get R() { return R; }, get ready() { return !!school; } };
 </script>
 </body>
