@@ -14,7 +14,8 @@ def page(rel, *subs):
     (OUT / rel).write_text(s, encoding='utf-8')
 
 fan = '<a href="./fan-editor.html" style="'
-page('index.html', (fan, fan.replace('./fan-editor.html" ', '../" target="_top" ') + 'min-height:40px;padding:0 14px;border-radius:20px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;font-size:14px;text-decoration:none">발표 자료</a>\n    ' + fan.replace('./fan-editor.html" ', '../assembly/" target="_top" ').replace('부채꼴 편집기 ↗', '조립 편집기') + '\n    ' + fan),
+page('index.html', (fan, fan.replace('./fan-editor.html" ', '../" target="_top" ') + 'min-height:40px;padding:0 14px;border-radius:20px;background:var(--ink);color:var(--bg);display:inline-flex;align-items:center;font-size:14px;text-decoration:none">발표 자료</a>\n    ' + fan),
+     ('./assembly/index.html"', '../assembly/" target="_top"'),
      ("\n      ③ 저장 경로: <code>D:\\클로드 코드\\gsa-5f-web\\p1s-kit\\</code>", ''))
 page('fan-editor.html', ('<a href="./">5층 복도 뷰어</a>', '<a href="./">5층 복도 뷰어</a><a href="../" target="_top">발표 자료</a>'))
 s = (SRC / 'gate-kit/index.html').read_text(encoding='utf-8')
