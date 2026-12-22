@@ -24,7 +24,7 @@ input[type=number]{width:6.2em;padding:0 8px} input[type=range]{width:100%;accen
 #msg{position:absolute;left:12px;top:68px;background:var(--bad);color:#fff;padding:8px 14px;border-radius:6px;max-width:min(90%,34em)}
 aside{overflow:auto;border-left:1px solid var(--line);padding:18px var(--pad) 40px;display:grid;gap:22px;align-content:start}
 .row{display:flex;flex-wrap:wrap;gap:8px;align-items:center} .mute{color:var(--mute);font-size:14px} summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center;justify-content:space-between;gap:10px} summary::after{content:'+';font-weight:400;font-size:20px} details[open]>summary::after{content:'−'} aside details{border-top:1px solid var(--line)} aside details[open]{padding-bottom:14px} details>.row+.row{margin-top:10px} #chks{margin-left:auto;font-weight:400} #sum{margin:0;display:grid;grid-template-columns:repeat(3,auto);gap:12px;justify-content:space-between} #sum dt{font-size:14px;color:var(--mute)} #sum dd{margin:0;font-size:20px;font-weight:700;font-variant-numeric:tabular-nums}
-.ways{display:grid;gap:6px} .ways button{text-align:left;padding:8px 14px;line-height:1.35} .ways small{display:block;font-weight:400;font-size:13px}
+.ways{display:flex;flex-wrap:wrap;gap:6px} .ways button{padding:0 12px}
 .sl{display:grid;grid-template-columns:1fr auto;gap:0 10px;font-size:15px} .sl input{grid-column:1/-1} .sl b{font-variant-numeric:tabular-nums}
 #chk{list-style:none;padding:0;display:grid;gap:4px;font-size:14px} #chk li{padding-left:1.5em;text-indent:-1.5em} #chk li.x{color:var(--bad);font-weight:600}
 table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:tabular-nums} td,th{padding:5px 0;border-bottom:1px solid var(--line);text-align:left} td:last-child{text-align:right;font-weight:600}
@@ -49,6 +49,7 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
   </main>
   <aside>
     <div><h1>게이트 조립 편집기</h1><p class="mute">실물 1:1. 주황 점을 끌면 모양, 조각, 비용이 함께 바뀌어요.</p><p class="row" style="gap:4px 14px;margin-top:6px"><a href="../" target="_top">발표 자료</a><a href="../model/" target="_top">5층 3D</a></p></div>
+    <div><div class="ways" id="ways" role="group" aria-label="조립 방식"></div><p class="mute" id="wd" style="margin-top:8px"></p></div>
     <dl id="sum" aria-live="polite"></dl>
     <div class="row" id="dl"></div>
     <div class="row"><button id="undo">되돌리기</button><button id="redo">다시</button><button id="reset">처음 모양</button></div>
@@ -60,7 +61,6 @@ table{border-collapse:collapse;width:100%;font-size:15px;font-variant-numeric:ta
     <details id="chkd"><summary>조립 검사 <b id="chks"></b></summary><ul id="chk"></ul></details>
     <details><summary>비용 자세히</summary><table><tbody id="qty"></tbody></table><p class="mute" id="qn"></p></details>
     <details><summary>끼우는 순서</summary><ol id="how" style="padding-left:1.3em"></ol></details>
-    <details id="wayd"><summary>다른 조립 방식</summary><div class="ways" id="ways" role="group" aria-label="조립 방식"></div></details>
     <details><summary>모양 저장하고 열기</summary><div class="row"><button id="save">모양 저장</button><button id="load">모양 열기</button><input type="file" id="file" accept=".json" hidden></div></details>
     </div>
     <p class="mute">하중은 처음 모양으로 단순하게 계산한 어림이에요. 세우기 전에 학교 허가와 구조·방염 확인을 받아야 해요.</p>
@@ -199,14 +199,14 @@ function update(fast) {
   numbers(); sheets(); document.querySelectorAll('#dl button').forEach(b => b.disabled = false); try { localStorage.setItem('gate-editor-1to1', JSON.stringify(S)); } catch { /* 저장 공간이 막혀 있어도 편집은 됨 */ }
 }
 function panel() {
-  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}<small>${w.d}</small></button>`).join(''); 
+  $('ways').innerHTML = Object.entries(WAY).map(([k, w]) => `<button data-w="${k}" aria-pressed="${k === S.way}">${w.n}</button>`).join(''); $('wd').textContent = WAY[S.way].d;
   const P = S.par[S.way][S.size]; $('sl').innerHTML = WAY[S.way].s.map(([k, n, u, a, b]) => { const r = S.size === 'r' && b || a; return `<label class="sl"><span>${n}</span><b id="v-${k}">${P[k]}${u && ' ' + u}</b><input type="range" data-k="${k}" min="${r[0]}" max="${r[1]}" step="${r[2]}" value="${P[k]}"></label>`; }).join('');
   $('how').innerHTML = WAY[S.way].how.map(t => `<li>${t}</li>`).join(''); const f = S.way === 'cloth' ? ['stl', 'cloth', 'csv'] : S.size === 'r' ? ['dxf'] : ['stl', 'dxf']; $('dl').innerHTML = f.map(k => `<button data-d="${k}">${DL[k][0]}</button>`).join('');
 }
 $('ways').onclick = e => { const b = e.target.closest('button'); if (!b) return; S.way = b.dataset.w; panel(); update(); }; $('dl').onclick = e => DL[e.target.dataset.d]?.[1]();
 $('sl').oninput = e => { const k = e.target.dataset.k, s = WAY[S.way].s.find(v => v[0] === k); S.par[S.way][S.size][k] = +e.target.value; $('v-' + k).textContent = e.target.value + (s[2] && ' ' + s[2]); update(true); }; $('sl').onchange = () => update();
 $('save').onclick = () => save('게이트_모양.json', JSON.stringify(S), 'application/json'); $('load').onclick = () => $('file').click(); $('file').onchange = async e => { const f = e.target.files[0]; e.target.value = ''; if (!f) return; let j = null; try { j = JSON.parse(await f.text()); } catch { /* 아래에서 알림 */ } const s = snap(); if (adopt(j)) { mark(s); panel(); update(); } else { $('msg').hidden = false; $('msg').textContent = '이 편집기에서 저장한 모양 파일이 아니에요.'; } };
-$('undo').disabled = $('redo').disabled = true; $('wayd').open = S.way !== 'waffle'; panel(); update(); look('hall');
+$('undo').disabled = $('redo').disabled = true; panel(); update(); look('hall');
 window.editor = { S, cam, ctl, dots, draw, look, get R() { return R; }, get ready() { return !!school; } };
 </script>
 </body>
